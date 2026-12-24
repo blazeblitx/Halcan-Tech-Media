@@ -46,7 +46,8 @@ MIDDLEWARE.insert(
 WSGI_APPLICATION = "halcan.wsgi.application"
 
 if not DEBUG:
-    SECRET_KEY = os.environ["HALCAN_SECRET"]
+    # Accept the existing Render SECRET_KEY variable or the Halcan-specific override.
+    SECRET_KEY = os.environ.get("HALCAN_SECRET") or os.environ["SECRET_KEY"]
     SECURE_PROXY_SSL_HEADER = (
         "HTTP_X_FORWARDED_PROTO", "https"
     )
