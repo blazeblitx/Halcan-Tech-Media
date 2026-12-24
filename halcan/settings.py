@@ -21,3 +21,35 @@ AUTH_PASSWORD_VALIDATORS=[{'NAME':'django.contrib.auth.password_validation.Minim
 # Use the supplied React Bits renderer automatically when its bundle is available.
 HALCAN_AERO_WEBGPU = all((BASE_DIR / 'core/static/core' / name).is_file() for name in
                          ('aero-webgpu.min.js', 'aero-webgpu.min.css'))
+
+# Production hosting configuration
+import dj_database_url
+
+RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+    CSRF_TRUSTED_ORIGINS = [f"https://{RENDER_HOST}"]
+
+if os.environ.get("DATABASE_URL"):
+    DATABASES["default"] = dj_database_url.config(
+        conn_max_age=60,
+        ssl_require=True
+    )
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MIDDLEWARE.insert(
+    1, "whitenoise.middleware.WhiteNoiseMiddleware"
+)
+
+WSGI_APPLICATION = "halcan.wsgi.application"
+
+if not DEBUG:
+    SECRET_KEY = os.environ["HALCAN_SECRET"]
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO", "https"
+    )
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
