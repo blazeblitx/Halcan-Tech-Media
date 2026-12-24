@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<section class="frame inner-hero">
+  <div class="kicker">Halcan Tech Media</div>
+  <h1 data-stroke-heading>{% if page == 'privacy' %}Privacy{% else %}Cookie{% endif %} <em>policy.</em></h1>
+  <p>Updated 17 December 2026</p>
+</section>
+<div class="frame policy">
+  {% if page == 'privacy' %}
+  <nav aria-label="On this page">
+    <a href="#data">Information we collect</a>
+    <a href="#use">How we use it</a>
+    <a href="#access">Who can see it</a>
+    <a href="#storage">How long we keep it</a>
+    <a href="#requests">Your choices</a>
+    <a href="/cookies/">Cookie policy ↗</a>
+  </nav>
+  <article>
+    <h2 id="data">Information we collect</h2>
+    <p>When you contact Halcan Tech Media, we collect your name, email address and project brief. You can also provide a business name, a service and a package you’re interested in. If you sign in as a client, we link your request to your company account.</p>
+    <p>The workspace holds account and access details, sales notes, follow-ups, agreements, invoices, payment references, work assignments, content links, feedback and reports. The server may record technical details such as IP addresses, page requests and errors.</p>
+    <h2 id="use">How we use it</h2>
+    <p>We use these details to respond to enquiries, prepare proposals, manage access, deliver work, record payments and review campaign performance. Please leave passwords, full card numbers and sensitive personal details out of project briefs and feedback.</p>
+    <p>This site uses essential cookies for forms and accounts. You can also choose to save the falcon’s finish on this browser. See the <a href="/cookies/">cookie policy</a> for details.</p>
+    <h2 id="access">Who can see it</h2>
+    <p>Administrators review access requests and manage the workspace. Salespeople can see assigned enquiries. Delivery staff see the work they handle. Approved client accounts share the client view for their company.</p>
+    <p>Providing a link to a file hosted elsewhere may take someone to a third-party service. Its own privacy policy applies there. Visiting this site does not enrol you in an advertising campaign or send your enquiry to Google Ads or Meta Ads.</p>
+    <h2 id="storage">How long we keep it</h2>
+    <p>We retain enquiries and project records to manage ongoing conversations, service delivery and account history. Archiving a company disables client access and preserves previous work, agreements and billing records. These records have no automatic deletion date in this system.</p>
+    <h2 id="requests">Your choices</h2>
+    <p>To ask what information we hold, correct a record, request deletion or ask us to stop following up, <a href="/discuss/">send a privacy request</a>. Include “Privacy request” and the change you want in the brief. We may need to verify your identity or authority over a company account before responding.</p>
+    <button type="button" data-settings hidden>Manage cookie settings</button>
+  </article>
+  {% else %}
+  <nav aria-label="On this page">
+    <a href="#essential">Essential cookies</a>
+    <a href="#optional">Optional preferences</a>
+    <a href="#controls">Change your choice</a>
+    <a href="/privacy/">Privacy policy ↗</a>
+  </nav>
+  <article>
+    <h2 id="essential">Essential cookies</h2>
+    <p>Cookies are small values a site stores in your browser. Halcan Tech Media uses these first-party cookies when you use forms or sign in.</p>
+    <p><b>csrftoken</b> helps protect forms from unauthorised submissions. It can last up to 364 days from the last time it is set.</p>
+    <p><b>sessionid</b> identifies your session so you can move between private pages. It normally expires after 14 days unless renewed. Signing out ends the current session.</p>
+    <p><b>messages</b> can temporarily carry a confirmation or error across a redirect. It is normally cleared after the message is displayed or when the browser session ends.</p>
+    <h2 id="optional">Optional preferences</h2>
+    <p><b>halcan_finish</b> remembers your chosen falcon finish for up to 180 days after you save it or change the finish. It contains only the style name. It is off by default and does not contain an account identifier.</p>
+    <p>We do not use analytics cookies, advertising pixels or third-party tracking scripts on this website. Google Ads and Meta Ads are services we offer to clients.</p>
+    <h2 id="controls">Change your choice</h2>
+    <p>Open <button type="button" data-settings hidden>Cookie settings</button><noscript>this page with JavaScript enabled to use cookie settings</noscript> to save your preference. Uncheck “Remember my falcon style” and save to remove the optional cookie. This affects only this browser.</p>
+    <p>You can also clear or block cookies in your browser. Blocking essential cookies may prevent sign-in and form submission. For questions, <a href="/discuss/">contact us</a>.</p>
+  </article>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+<section class="card setup">
+  <h3>{% if live_clients %}Create service invoices{% else %}Start with a client{% endif %}</h3>
+  <p>Add a client and choose a package. Once the client accepts, confirm the service dates to create the invoices. The standard schedule is 70% upfront and 30% after 15 days. Signed terms take precedence.</p>
+  <div class="actions"><a class="button" href="{% url 'client-new' %}">+ Add client</a><a href="{% url 'clients' %}">Manage clients</a></div>
+  {% for p in drafts %}
+    <div class="split"><span>{{p.company}} · {{p.version.package.name}} · ₹{{p.negotiated_price}}</span><a href="{% url 'client-agreement' p.company_id p.pk %}">Review agreement #{{p.pk}}</a></div>
+  {% endfor %}
+  {% for s in unbilled %}<form method="post" action="{% url 'finance-action' 'generate' s.pk %}">{% csrf_token %}<button>Generate invoices for {{s}}</button></form>{% endfor %}
+  {% if live_clients %}<details><summary>Choose a package for an existing client</summary>
+    {% for c in live_clients %}<a class="split" href="{% url 'client-package' c.pk %}">{{c}} →</a>{% endfor %}
+  </details>{% endif %}
+  <p class="muted">Demo clients and their invoices stay outside the finance ledger.</p>
+</section>

@@ -1,0 +1,136 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'core/crm.css' %}">
+<section id="sales" class="crm" aria-labelledby="crm-title">
+  <div class="crm-head">
+    <h2 id="crm-title">Sales CRM</h2>
+    <div class="actions">
+      <a href="/edit/lead/" class="button crm-secondary">Add lead</a>
+      <a href="/edit/activity/" class="button">Log calls</a>
+    </div>
+  </div>
+  <form class="crm-filter" method="get" action="/workspace/sales/#sales">
+    {% if user.is_superuser %}
+      <label>Salesperson
+        <select name="person">
+          <option value="">Whole team</option>
+          {% for rep in crm.reps %}<option value="{{ rep.pk }}" {% if rep == crm.selected %}selected{% endif %}>{{ rep.username }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <label>Search prospects<input type="search" name="q" value="{{ crm.search }}" maxlength="120" placeholder="Name, business, email or phone"></label>
+    <label>Call date
+      <input type="date" name="date" value="{{ crm.day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
+    </label>
+    <label>Pipeline
+      <select name="filter">
+        <option value="">All stages</option>
+        <option value="followup" {% if crm.stage == 'followup' %}selected{% endif %}>Follow-ups due</option>
+        {% for stage in crm.stages %}<option {% if crm.stage == stage %}selected{% endif %}>{{ stage }}</option>{% endfor %}
+      </select>
+    </label>
+    <button>Apply</button><a href="?#sales">Reset</a>
+  </form>
+  <div class="crm-figures">
+    <div class="card">
+      <span>Calls made</span><strong>{{ crm.attempts }}</strong>
+      <small>{{ crm.answered }} answered{% if crm.answer_rate != None %} · {{ crm.answer_rate }}% answer rate{% endif %}</small>
+    </div>
+    <div class="card">
+      <span>Clients called</span><strong>{% if crm.unknown and not crm.contacts %}—{% else %}{{ crm.contacts }}{% endif %}</strong>
+      <small>{% if crm.unknown %}{{ crm.unknown }} missing count{{ crm.unknown|pluralize }}{% else %}Daily counts per rep{% endif %}</small>
+    </div>
+    <div class="card">
+      <span>Leads generated</span><strong>{{ crm.generated }}</strong>
+      <small>From call logs</small>
+    </div>
+    <div class="card crm-highlight">
+      <span>Qualified buyers</span><strong>{{ crm.qualified }}</strong>
+      <small>Current pipeline</small>
+    </div>
+  </div>
+  <div class="crm-recent">
+    <span>{% if crm.day %}Call totals for {{ crm.day|date:"j M Y" }}{% else %}All call dates{% endif %}</span>
+    <span><b>Today</b> {{ crm.today_calls }} calls · {{ crm.today_leads }} leads</span>
+    <span><b>This week</b> {{ crm.week_calls }} calls · {{ crm.week_leads }} leads</span>
+  </div>
+  {% if user.is_superuser and crm.team %}
+    <h3>Team performance</h3>
+    <div class="table" tabindex="0" role="region" aria-label="Sales performance by person">
+      <table>
+        <thead><tr><th>Salesperson</th><th>Calls</th><th>Clients called</th><th>Answered</th><th>Leads</th><th>Qualified</th><th>Won</th><th>Due</th></tr></thead>
+        <tbody>
+        {% for row in crm.team %}
+          <tr>
+            <td>{% if row.person %}<a href="{% querystring person=row.person.pk prospects=None logs=None %}#sales">{{ row.person.username }}</a>{% else %}Unassigned enquiries{% endif %}</td>
+            <td>{{ row.attempts|default:0 }}</td>
+            <td>{% if row.unknown and not row.contacts %}—{% else %}{{ row.contacts|default:0 }}{% if row.unknown %} (partial){% endif %}{% endif %}</td>
+            <td>{{ row.answered|default:0 }}</td><td>{{ row.generated|default:0 }}</td>
+            <td>{{ row.qualified|default:0 }}</td><td>{{ row.won|default:0 }}</td><td>{{ row.due|default:0 }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+  <div id="prospects" class="crm-head">
+    <h3>Lead pipeline <small>({{ crm.total }})</small></h3>
+    <div class="crm-links">
+      <a href="{% querystring filter='followup' prospects=None %}#prospects">{{ crm.due }} follow-up{{ crm.due|pluralize }} due</a>
+      <a href="{% querystring filter='Won' prospects=None %}#prospects">{{ crm.won }} won</a>
+      {% if crm.stage %}<a href="{% querystring filter=None prospects=None %}#prospects">Clear {{ crm.stage }} filter</a>{% endif %}
+    </div>
+  </div>
+  <p class="crm-info">Leads and website enquiries across all dates. Mark a buyer as qualified after confirming their need, budget and interest.</p>
+  <div class="card crm-list">
+    {% for row in crm.prospects %}
+      <article>
+        <div>
+          <a href="/edit/{{ row.record_kind }}/{{ row.pk }}/">{{ row.name }}</a>{% if row.business %}<small>{{ row.business }}</small>{% endif %}{% if row.email %}<small>{{ row.email }}</small>{% endif %}{% if row.phone %}<small>{{ row.phone }}</small>{% endif %}
+          <small>{{ row.record_kind|capfirst }}{% if user.is_superuser %} · {{ row.rep|default:"Unassigned" }}{% endif %}</small>
+        </div>
+        <span class="crm-stage" data-stage="{{ row.stage }}">{{ row.stage }}</span>
+        <div>
+          {% if row.stage in crm.closed %}Closed
+          {% elif row.followup %}
+            {% if row.followup <= today %}<b class="crm-due">Due {% if row.followup == today %}today{% else %}{{ row.followup|date:"j M Y" }}{% endif %}</b>
+            {% else %}Follow up {{ row.followup|date:"j M Y" }}{% endif %}
+          {% else %}Unscheduled{% endif %}
+        </div>
+        <div>{% if row.priority %}<small>{{ row.priority }} priority{% if row.budget != None %} · ₹{{ row.budget|floatformat:"2g" }} estimated{% endif %}</small>{% elif row.budget != None %}<small>₹{{ row.budget|floatformat:"2g" }} estimated</small>{% endif %}{% if row.last_contacted %}<small>Last contact {{ row.last_contacted|date:"j M Y" }}</small>{% endif %}{% if row.next_action %}<b>{{ row.next_action }}</b><br>{% endif %}{{ row.note|default:"—" }}</div>
+      </article>
+    {% empty %}
+      <p>{% if crm.stage or crm.search %}No matching prospects. <a href="{% querystring filter=None q=None prospects=None %}#prospects">Show all prospects</a>{% else %}No prospects yet. <a href="/edit/lead/">Add your first lead</a>{% endif %}</p>
+    {% endfor %}
+  </div>
+  {% if crm.prospects.has_other_pages %}
+    <div class="crm-links">
+      {% if crm.prospects.has_previous %}<a href="{% querystring prospects=crm.prospects.previous_page_number %}#prospects">Previous prospects</a>{% endif %}
+      {{ crm.prospects.number }} / {{ crm.prospects.paginator.num_pages }}
+      {% if crm.prospects.has_next %}<a href="{% querystring prospects=crm.prospects.next_page_number %}#prospects">Next prospects</a>{% endif %}
+    </div>
+  {% endif %}
+  <h3 id="call-log">Call log</h3>
+  <p class="crm-info">Each salesperson counts a client once per day, even after repeat attempts. Totals add up those daily counts. A dash means the count was unavailable.</p>
+  <div class="table" tabindex="0" role="region" aria-label="Call log">
+    <table>
+      <thead><tr><th>Call date</th>{% if user.is_superuser %}<th>Salesperson</th>{% endif %}<th>Attempts</th><th>Clients called</th><th>Answered</th><th>Leads</th><th>Notes</th></tr></thead>
+      <tbody>
+        {% for log in crm.logs %}
+          <tr>
+            <td><a href="/edit/activity/{{ log.pk }}/">{{ log.date|date:"j M Y" }}</a></td>{% if user.is_superuser %}<td>{{ log.owner.username }}</td>{% endif %}
+            <td>{{ log.calls }}</td><td>{{ log.clients_called|default_if_none:"—" }}</td><td>{{ log.reached }}</td><td>{{ log.leads }}</td><td>{{ log.notes|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="{% if user.is_superuser %}7{% else %}6{% endif %}">No calls logged{% if crm.day %} on this date{% endif %}. <a href="/edit/activity/">Log calls</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if crm.logs.has_other_pages %}
+    <div class="crm-links">
+      {% if crm.logs.has_previous %}<a href="{% querystring logs=crm.logs.previous_page_number %}#call-log">Previous logs</a>{% endif %}
+      {{ crm.logs.number }} / {{ crm.logs.paginator.num_pages }}
+      {% if crm.logs.has_next %}<a href="{% querystring logs=crm.logs.next_page_number %}#call-log">Next logs</a>{% endif %}
+    </div>
+  {% endif %}
+</section>

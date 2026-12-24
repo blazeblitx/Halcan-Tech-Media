@@ -1,0 +1,83 @@
+{% extends "finance/base.html" %}
+{% block book %}
+<div class="section-title">
+<h2>{{title}}</h2>
+{% if tab == 'overview' or tab == 'reports' or tab == 'gst' or tab == 'reserve' %}
+<form class="actions" method="get"><label>Report month <input type="month" name="month" value="{{end|date:'Y-m'}}"></label><button class="secondary">View</button></form>
+{% endif %}
+</div>
+{% if tab != 'payments' and actions %}<div class="actions">{% for key,name in actions %}<a class="button secondary" href="{% url 'finance-new' key %}">+ {{name}}</a>{% endfor %}</div>{% endif %}
+{% if tab == 'overview' %}
+{% if not has_clients %}
+<section class="card setup"><h3>Set up billing and payroll</h3>
+<p>Choose a package for your first client to create the payment schedule. Employees can be added without portal access.</p>
+<div class="actions"><a href="{% url 'client-new' %}">+ Add client</a><a href="{% url 'finance-new' 'payee' %}">+ Add employee</a>
+{% if not has_opening %}<a href="{% url 'finance-new' 'opening' %}">Set opening cash</a>{% endif %}</div></section>
+{% endif %}
+{% if total.pending %}<a class="split" href="{% url 'finance-tab' 'payments' %}">Verify pending receipts · ₹{{total.pending}}</a>{% endif %}
+<h3>{{end|date:"F Y"}}</h3>
+<div class="grid balances">
+<a class="card featured" href="{% url 'finance-tab' 'reports' %}?month={{end|date:'Y-m'}}">Operating profit<strong>₹{{current.profit|floatformat:"2g"}}</strong></a>
+<div class="card">Service revenue<strong>₹{{current.revenue|floatformat:"2g"}}</strong></div>
+<div class="card">Operating costs<strong>₹{{current.cost|floatformat:"2g"}}</strong></div>
+<div class="card">Verified receipts<strong>₹{{current.collected|floatformat:"2g"}}</strong></div>
+</div>
+<h3>Balances today</h3>
+<div class="grid balances">
+<div class="card">Book cash<strong>₹{{total.cash|floatformat:"2g"}}</strong></div>
+<a class="card" href="{% url 'finance-tab' 'payments' %}">Outstanding<strong>₹{{total.outstanding|floatformat:"2g"}}</strong></a>
+<a class="card {% if total.late %}late{% endif %}" href="{% url 'finance-tab' 'invoices' %}?status=overdue">Overdue<strong>₹{{total.late|floatformat:"2g"}}</strong></a>
+<div class="card">Unpaid costs<strong>₹{{total.payables|floatformat:"2g"}}</strong></div>
+</div>
+<section class="card trend"><h3>Revenue and costs</h3>
+<p><span class="legend-key"></span> Service revenue <span class="legend-key cost"></span> Costs · 12 months to {{end|date:"M Y"}}</p>
+<div class="plot" tabindex="0" role="group" aria-label="Monthly chart. Exact values in Reports.">
+{% for m in months %}<div class="pair" title="{{m.month|date:'M Y'}} · ₹{{m.revenue}} revenue · ₹{{m.cost}} costs"><div><i style="height:{{m.sales_bar}}%"></i><i class="cost" style="height:{{m.cost_bar}}%"></i></div><small>{{m.month|date:'M'}}</small></div>{% endfor %}
+</div><a href="{% url 'finance-tab' 'reports' %}?month={{end|date:'Y-m'}}">Monthly figures →</a></section>
+<h3>Overdue and due in the next 7 days</h3>
+<div class="card">
+{% for i in reminders %}<a class="split" href="{% url 'finance-tab' 'payments' %}?client={{i.client.pk}}"><span>{{i.client}} · {{i.label}}</span><b class="{% if i.late %}late{% endif %}">₹{{i.balance}} · {{i.due|date:'j M Y'}}</b></a>{% empty %}<p>No payment reminders.</p>{% endfor %}
+{% for e in renewals %}<a class="split" href="{% url 'finance-tab' 'subscriptions' %}">{{e.vendor}} renewal <b>{{e.renewal}}</b></a>{% endfor %}
+{% for e in entries %}{% if e.status == 'Pending' %}<a class="split" href="{% url 'finance-tab' 'expenses' %}">Review {{e.vendor}} expense <b>₹{{e.amount}}</b></a>{% endif %}{% endfor %}
+</div>
+<p class="muted">Demo clients are excluded. Book cash includes opening cash, verified receipts and posted cash movements.</p>
+{% elif tab == 'invoices' or tab == 'payments' %}
+{% include "finance/billing.html" %}
+{% elif tab == 'reports' or tab == 'gst' or tab == 'reserve' %}
+{% include "finance/reports.html" %}
+{% elif tab == 'founders' %}
+<div class="grid balances">{% for f in founders %}<div class="card">{{f.name}} · {{f.share}}%<strong>₹{{f.capital}}</strong>Capital contributed<p>Loans received ₹{{f.loan}}<br>Repaid ₹{{f.repayment}}<br>Owed ₹{{f.debt}}</p></div>{% endfor %}</div>
+{% elif tab == 'bank' %}
+{% include "finance/bank.html" %}
+{% elif tab == 'audit' %}
+{% for a in log %}<div class="split"><span>{{a.action}}</span><small>{{a.actor}} · {{a.created|date:"j M Y, H:i"}}</small></div>{% empty %}<p>No finance activity yet.</p>{% endfor %}
+{% endif %}
+{% if tab == 'payroll' %}
+<div class="card setup">
+<h3>Payroll directory</h3>
+<p>Founders and approved staff are already available in the salary form. Add other employees here without granting portal access.</p>
+<div class="actions"><a href="{% url 'finance-new' 'payee' %}">+ Add employee</a><a href="/accounts/">Manage staff accounts</a></div>
+{% for person in directory %}<a class="split" href="{% url 'finance-new' 'payroll' %}?recipient=payee:{{person.pk}}">{{person}}{% if person.sales %} · Sales{% endif %}<span>Record salary →</span></a>{% endfor %}
+</div>
+{% endif %}
+{% if actions and tab != 'payments' %}
+<h3>Record history</h3>
+{% if tab == 'commissions' %}<p>₹1,250 once per converted client with verified advance and activated service.</p>{% endif %}
+{% for e in records %}<article class="card">
+<div class="split"><b>{{e.party}} {% if e.company %} / {{e.company}}{% endif %}</b><strong>₹{{e.amount}}</strong></div>
+<p>{{e.date}} · {{e.get_kind_display}} {{e.category}} · {{e.reference}} {% if e.credit %} · Input GST ₹{{e.credit}}{% endif %}</p>
+{% if e.notes %}<p>{{e.notes}}</p>{% endif %}
+{% if e.renewal %}<p class="{% if e in renewals %}late{% endif %}">{% if e.ended %}Reminder closed{% else %}Renews {{e.renewal}}{% endif %}</p>{% endif %}
+<div class="actions">
+{% if e.settlement_proof %}<a href="{% url 'finance-proof' e.settlement_proof.pk %}">Payment proof</a>{% endif %}
+{% if e.evidence %}<a href="{% url 'finance-proof' e.evidence.pk %}">Receipt</a>{% endif %}
+{% if e.status == 'Pending' %}Pending approval
+<form method="post" action="{% url 'finance-action' 'approve' e.pk %}">{% csrf_token %}<button>Approve</button></form>
+<form method="post" action="{% url 'finance-action' 'reject' e.pk %}">{% csrf_token %}<button class="secondary">Reject</button></form>
+{% elif e.status == 'Rejected' %}Rejected
+{% elif not e.paid %}Approved · Unpaid <a href="{% url 'finance-settle' e.pk %}">Record payment</a>
+{% elif e.kind == 'payroll' or e.kind == 'expense' or e.kind == 'subscription' or e.kind == 'commission' %}Paid {{e.paid}}{% else %}Posted{% endif %}
+{% if e.renewal and not e.ended %}<form method="post" action="{% url 'finance-action' 'end' e.pk %}">{% csrf_token %}<button class="secondary">Stop reminders</button></form>{% endif %}
+</div></article>{% empty %}<p class="muted">No records yet.</p>{% endfor %}
+{% endif %}
+{% endblock %}

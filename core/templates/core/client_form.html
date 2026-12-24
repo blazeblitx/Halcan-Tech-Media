@@ -1,0 +1,63 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/clients.css' %}">
+<a href="{% url 'clients' %}">← Clients</a>
+<section class="client-sheet card">
+  {% if company %}<p class="eyebrow">{{ company.name }}</p>{% endif %}
+  <h2>{{ title }}</h2>
+  {% for cycle in live %}<p>Current package · <strong>{{ cycle.plan }}</strong> through {{ cycle.end|date:"j M Y" }}</p>{% endfor %}
+  {% if note %}<p class="muted">{{ note }}</p>{% endif %}
+  {% if proposal %}
+    <h3>{{ proposal.contract_snapshot.package|default:proposal.version.package.name }} · ₹{{ proposal.negotiated_price|floatformat:2 }} before tax</h3>
+    <p>GST rate · {% if proposal.accepted_at %}{{proposal.contract_snapshot.tax_percent|default_if_none:"Review required"}}{% else %}{{proposal.version.tax_percent}}{% endif %}%</p>
+    {% if not proposal.accepted_at and not proposal.version.tax_percent %}<p class="muted">This package has a 0% rate. Check the rate before accepting. Issued invoices use the signed version.</p>{% endif %}
+    <p>Proposal #{{ proposal.pk }} · Package v{{ proposal.version.number }} · Terms v{{ proposal.terms.number }}</p>
+    <details>
+      <summary>Scope and terms</summary>
+      {{ proposal.scope|linebreaks }}
+      {% for line in proposal.contract_snapshot.services|default:proposal.custom_services %}
+        <p>{{ line.quantity }} × {{ line.name }} · {{ line.recurrence }}{% if line.optional %} · Optional{% endif %}</p>
+      {% empty %}
+        {% for line in proposal.version.packageservice_set.all %}
+          <p>{{ line.quantity }} × {{ line.service }} · {{ line.recurrence }}{% if line.optional %} · Optional{% endif %}</p>
+        {% endfor %}
+      {% endfor %}
+      {{ proposal.contract_snapshot.terms|default:proposal.terms.text|linebreaks }}
+    </details>
+    {% if subscription %}
+      <p>{{ subscription.start|date:"j M Y" }} – {{ subscription.end|date:"j M Y" }}</p>
+      <p class="muted">Verify required advance payments before starting service. Return here after recording a payment.</p>
+      {% for invoice in subscription.invoice_set.all %}
+        <div class="invoice">
+          <strong>{{ invoice.label }} · ₹{{ invoice.amount }}</strong>{% if invoice.required_before_work %} · Required before work{% endif %}
+          <div>Due {{ invoice.due|date:"j M Y" }} · ₹{{ invoice.paid|floatformat:2 }} verified · ₹{{ invoice.outstanding|floatformat:2 }} outstanding</div>
+          {% if invoice.outstanding > 0 %}
+            <a href="{% if company.is_demo %}/admin/manage/operations/payment/add/{% else %}{% url 'finance-new' 'payment' %}{% endif %}?invoice={{ invoice.pk }}">Record payment for invoice #{{ invoice.pk }}</a>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p>No invoices yet. <a href="{% if company.is_demo %}/admin/manage/operations/subscription/{% else %}{% url 'finance-tab' 'invoices' %}{% endif %}">Generate invoices in billing</a></p>
+      {% endfor %}
+      {% if subscription.advance_exception %}<p>Recorded exception · {{ subscription.advance_exception }}</p>{% endif %}
+    {% elif not proposal.accepted_at %}
+      <div class="actions">
+        <a href="{% url 'client-package' company.pk %}">Choose another package</a>
+        <a href="/admin/manage/operations/proposal/{{ proposal.pk }}/change/">Customise scope and price</a>
+      </div>
+      <p class="muted">Confirm only after the client agrees. This locks the proposal and creates invoices for one service period.</p>
+    {% else %}
+      <p>Acceptance recorded {{ proposal.accepted_at|date:"j M Y" }}.</p>
+    {% endif %}
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if proposal %}<input type="hidden" name="step" value="{% if subscription %}activate{% else %}schedule{% endif %}">{% endif %}
+    {{ form.as_p }}
+    <div class="actions">
+      <button type="submit">{{ submit }}</button>
+      <a href="{% url 'clients' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

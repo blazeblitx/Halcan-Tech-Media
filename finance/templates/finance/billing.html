@@ -1,0 +1,30 @@
+{% if clients %}<form method="get" class="actions"><label>Client <select name="client"><option value="">All clients</option>{% for c in clients %}<option value="{{c.company.pk}}" {% if selected == c.company %}selected{% endif %}>{{c.company}}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="status" value="overdue" {% if only_late %}checked{% endif %}> Overdue invoices only</label><button>Filter</button></form>{% endif %}
+{% if tab == 'payments' and not selected %}
+<h3>Client ledger</h3>
+<div class="table" tabindex="0"><table><tr><th>Client</th><th>Billed</th><th>Verified paid</th><th>Outstanding</th><th>Overdue</th></tr>
+{% for c in clients %}<tr><td><a href="?client={{c.company.pk}}">{{c.company}}</a></td><td>₹{{c.billed}}</td><td>₹{{c.received}}</td><td>₹{{c.balance}}</td><td class="{% if c.late %}late{% endif %}">₹{{c.late}}</td></tr>{% empty %}<tr><td colspan="5">No live clients yet.</td></tr>{% endfor %}</table></div>
+{% endif %}
+{% if not selected and not only_late %}
+  {% if tab == 'invoices' or not bills %}{% include "finance/setup.html" %}{% endif %}
+{% endif %}
+<h3>{% if selected %}{{selected}} / {% endif %}Invoices</h3>
+{% for i in bills %}
+<article class="card">
+<div class="split"><a href="{% url 'finance-invoice' i.pk %}">INV-{{i.pk}} · {{i.client}} / {{i.label}}</a><b class="{% if i.late %}late{% endif %}">{% if i.late %}Overdue · {% endif %}{% if i.balance %}₹{{i.balance}} due {{i.due}}{% else %}Paid{% endif %}</b></div>
+<p>₹{{i.amount}} billed · ₹{{i.confirmed}} verified · GST ₹{{i.tax}}</p>
+<div class="actions">{% if i.pending %}<p>₹{{i.pending}} awaiting verification · ₹{{i.available}} available to record</p>{% endif %}
+{% if not i.subscription.active and not i.client.archived and i.required_before_work %}
+  <a href="{% url 'client-agreement' i.client.pk i.subscription.proposal_id %}">Review activation</a>
+{% endif %}
+{% if i.available %}<a href="{% url 'finance-new' 'payment' %}?invoice={{i.pk}}">Record receipt</a>{% endif %}<a href="{% url 'finance-invoice' i.pk %}?download=1">Download invoice</a></div>
+</article>
+{% empty %}<p>No matching invoices.</p>{% endfor %}
+{% if tab == 'payments' %}
+<h3>Payment history</h3>
+{% for p in receipts %}<div class="split"><span>{{p.invoice.client}} / INV-{{p.invoice_id}} · ₹{{p.amount}}<br><small>{{p.received}} · {{p.reference}}</small></span>
+{% if p.evidence %}<a href="{% url 'finance-proof' p.evidence.pk %}">Proof</a>{% endif %}
+{% if p.verified %}Verified by {{p.verified_by|default:"admin"}}{% elif p.rejected %}Rejected{% else %}<div class="actions"><form method="post" action="{% url 'finance-action' 'verify' p.pk %}">{% csrf_token %}<button>Verify payment</button></form>
+<details><summary>Reject</summary><form method="post" action="{% url 'finance-action' 'reject-receipt' p.pk %}">{% csrf_token %}<p>Reject this pending receipt and release the amount?</p><button class="secondary">Confirm rejection</button></form></details>
+</div>{% endif %}</div>{% empty %}<p>No receipts yet.</p>{% endfor %}
+{% endif %}

@@ -1,0 +1,19 @@
+{
+  "name": "halcan-site",
+  "private": true,
+  "scripts": {
+    "build": "esbuild frontend/services.jsx --bundle --minify --target=es2020 --legal-comments=linked --outfile=core/static/core/services.min.js && esbuild frontend/plans.jsx --bundle --minify --target=es2020 --legal-comments=linked --outfile=core/static/core/plans.min.js && npm run build:headings",
+    "build:aero-webgpu": "node frontend/build-aero.mjs",
+    "build:headings": "esbuild frontend/headings.jsx --bundle --minify --jsx=automatic --target=es2020 --legal-comments=linked --outfile=core/static/core/headings.min.js"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "vgpu": "^0.6.0"
+  },
+  "devDependencies": {
+    "@vgpu/wgsl": "0.6.0",
+    "esbuild": "0.28.2"
+  }
+}

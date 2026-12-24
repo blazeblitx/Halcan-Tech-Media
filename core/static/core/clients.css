@@ -1,0 +1,22 @@
+.roster { overflow-wrap: anywhere; }
+.roster-head, .roster .roster-filter, .roster-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.roster-head { justify-content: space-between; margin: 1.5rem 0; }
+.roster-head :is(h2,p), .roster-entry h3 { margin: 0 0 .3rem; }
+.roster .roster-filter { margin-bottom: 1.5rem; max-width: none; padding: 0; background: transparent; border: 0; }
+.roster-filter input { flex: 2 1 17rem; min-width: 0; }
+.roster-filter select { flex: 1 1 9rem; width: auto; }
+.roster-entry { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1rem; align-items: start; }
+.roster-entry small, .roster-actions details a { display: block; margin-top: .3rem; }
+.roster-actions { align-items: flex-start; justify-content: space-between; }
+.roster-actions summary { cursor: pointer; }
+.roster-plan { margin-top: .6rem; }
+.client-sheet { max-width: 46rem; overflow-wrap: anywhere; margin: 1.5rem auto; }
+.client-sheet h2 { margin-top: 0; }
+.client-sheet summary { cursor: pointer; font-weight: 600; }
+.client-sheet details { margin-bottom: 1rem; }
+.client-sheet .invoice { padding: 1rem 0; border-top: 1px solid var(--line); }
+.client-sheet .invoice a { display: inline-block; margin-top: .4rem; }
+@media (max-width: 760px) {
+  .roster-entry { grid-template-columns: 1fr; }
+  .roster-entry .roster-actions { border-top: 1px solid var(--line); padding-top: 1rem; }
+}

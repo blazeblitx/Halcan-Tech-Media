@@ -1,0 +1,27 @@
+<div class="art">
+  <div class="falcon">
+    <svg class="crest" aria-hidden="true" viewBox="104 91 256 166">
+      <defs>
+        <linearGradient id="silver" x1="0" y1="0" x2="0.65" y2="1">
+          <stop stop-color="#7786ae"/><stop offset=".42" stop-color="#ffffff"/><stop offset=".61" stop-color="#899ec8"/><stop offset=".85" stop-color="#edf8ff"/>
+        </linearGradient>
+        <linearGradient id="cobalt" x2="1" y2="0">
+          <stop stop-color="#04105b"/><stop offset=".43" stop-color="#164bff"/><stop offset=".7" stop-color="#0085ff"/><stop offset="1" stop-color="#49faff"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#silver)" d="M130 199 C144 181 153 169 168 169 L192 169 C197 169 200 166 205 159 C222 136 235 120 262 120 L334 120 L319 136 Q312 145 298 145 L255 145 C235 145 222 157 211 173 L185 210 L161 193 Q151 183 130 199 Z"/>
+      <path fill="url(#cobalt)" d="M192 216 L219 175 C228 161 241 152 256 152 L305 152 Q311 152 314 151 L302 165 C295 172 290 177 280 177 L251 177 C237 177 224 193 233 200 L269 228 L208 228 Z"/>
+    </svg>
+    <canvas hidden></canvas>
+  </div>
+  <div class="art-tools" hidden>
+    {% if page == 'home' %}<span class="drag-tip"><svg viewBox="0 0 24 24"><path d="m8 8 3 3-3 3M11 11c-5 0-9 1-9 4s5 5 10 5 10-2 10-5q0-3-6-4M12 3v3"/></svg>Drag to rotate</span>{% endif %}
+    <div class="finishes" aria-label="Falcon finish" role="group">
+      <button type="button" data-finish="chrome" aria-label="Chrome" title="Chrome"></button>
+      <button type="button" data-finish="cobalt" aria-label="Cobalt" title="Cobalt"></button>
+      <button type="button" data-finish="outline" aria-label="Outline" title="Outline"></button>
+    </div>
+    <button type="button" class="reset-art" aria-label="Reset rotation" title="Reset rotation"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+    <button type="button" class="motion" aria-label="Pause animation"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+<p>Enter each bank statement line once. Match a credit to a verified receipt or a debit to a paid record. Include all accounts in the same period.</p>
+<div class="grid balances"><div class="card">Book cash<strong>₹{{total.cash}}</strong></div><div class="card">Statement balance<strong>₹{{total.bank}}</strong></div><div class="card">Difference<strong>₹{{total.difference}}</strong></div></div>
+<h3>Statement lines</h3>
+{% for line in bank %}<form class="card" method="post" action="{% url 'finance-action' 'match' line.pk %}">{% csrf_token %}
+<p>{{line.date}} · {{line.reference}} · ₹{{line.amount}}</p>
+{% if line.source %}{% if not line.valid %}<b class="late">Amount or verification changed</b>{% endif %} Matched to {{line.source.reference}} <button class="secondary" name="key" value="unlink">Unlink</button>
+{% elif line.options %}<div class="actions"><label>Book record <select name="key" required><option value="">Select transaction</option>{% for r in line.options %}<option value="{{r.key}}">{{r.date}} / {{r.reference}} / {{r.key}}</option>{% endfor %}</select></label><button>Match</button></div>
+{% else %}<b class="late">No matching amount</b>{% endif %}</form>{% empty %}<p>No bank lines yet.</p>{% endfor %}
+<h3>Unmatched book records</h3>
+{% for r in unmatched %}<div class="split"><span>{{r.date}} · {{r.reference}} / {{r.key}}</span><b>₹{{r.amount}}</b></div>{% empty %}<p>No unmatched records.</p>{% endfor %}

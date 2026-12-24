@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INV-{{i.pk}} | Halcan Tech Media</title>
+<style>body{font:1rem/1.6 system-ui;color:#13213a;margin:6vw auto;width:min(88%,720px);overflow-wrap:anywhere}header,div{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:14px 0;border-bottom:1px solid #ccd6e0}header,h2{color:#174edd}button{padding:12px}small{color:#52617a}@media print{nav{display:none}}</style></head>
+<body><header><strong>HALCAN TECH MEDIA</strong><span>INV-{{i.pk}}</span></header>
+<h1>Service invoice</h1>
+<p>Bill to <b>{{i.client.name}}</b><br>{{i.client.contact}}</p>
+<div>Issued {{i.issued}} <b>Due {{i.due}}</b></div>
+<p>{{i.subscription.proposal.contract_snapshot.package}} / {{i.label}}<br>Service period {{i.subscription.start}} to {{i.subscription.end}}</p>
+<div>Service fee <b>₹{{i.net}}</b></div><div>GST <b>₹{{i.tax}}</b></div>
+<div>Invoice total <b>₹{{i.amount}}</b></div>
+{% for p in i.history %}{% if p.verified %}<div>Payment received {{p.received}} <b>₹{{p.amount}}</b></div>{% endif %}{% endfor %}
+<h2>Balance due ₹{{i.balance}}</h2>
+<p><small>Service billing statement. Advertising spend is separate. This document is not a statutory GST tax invoice.</small></p>
+<nav><button onclick="window.print()">Print or save PDF</button> <a href="?download=1" download>Download HTML</a></nav></body></html>

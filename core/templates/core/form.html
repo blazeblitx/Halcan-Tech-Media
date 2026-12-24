@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="form-sheet">
+<a href="/workspace/">← Workspace</a>
+<h1>{{title}}</h1>
+{% if record.review_url %}<p><a href="{{record.review_url}}" rel="noopener noreferrer" target="_blank">Open draft ↗</a></p>{% endif %}
+{% if record.link %}<p><a href="{{record.link}}" rel="noopener noreferrer" target="_blank">View work ↗</a></p>{% endif %}
+{% if enquiry %}<div class="card"><b>{{enquiry.name}} · {{enquiry.email}}</b>{% if enquiry.service %}<p>{{ enquiry.get_service_display }}</p>{% endif %}<p>{{enquiry.brief}}</p>{{enquiry.selected_package|default:'Help me choose'}}</div>{% endif %}
+{% if link %}<div class="messages">Invitation created. Expires in 48 hours. No email was sent.<br><a href="{{link}}">Open private activation link</a></div>{% endif %}
+<form method="post" class="card">{% csrf_token %}{{form.as_p}}
+{% if client %}<button name="decision" value="Approved">Approve</button> <button class="secondary" name="decision" value="Changes Requested">Request changes</button>
+{% else %}<button>Save</button>{% endif %}</form>
+</div>
+{% endblock %}

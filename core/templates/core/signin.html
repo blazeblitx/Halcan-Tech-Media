@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="signin-layout">
+<section class="signin-panel">
+  <div class="eyebrow">Private workspace</div>
+  <h1>{% if accept %}Set your password{% else %}Welcome back{% endif %}</h1>
+  <form method="post" class="card">
+    {% csrf_token %}
+    {% if accept %}
+      <p>After you set your password, an administrator will review your access.</p>
+    {% else %}
+      <p><label for="email">Email address</label>
+        <input id="email" name="email" type="email" required autocomplete="username" value="{{ request.POST.email }}"></p>
+    {% endif %}
+    <p><label for="password">{% if accept %}New password{% else %}Password{% endif %}</label>
+      <span class="password-wrapper"><input id="password" name="password" type="password" required {% if accept %}minlength="8" maxlength="256" autocomplete="new-password" aria-describedby="password-help"{% else %}autocomplete="current-password"{% endif %}>
+        <button type="button" class="reveal" aria-controls="password" aria-label="Show password" hidden>Show</button>
+      </span>
+      {% if accept %}<small id="password-help">Use at least 8 characters.</small>{% endif %}</p>
+    <button type="submit">{% if accept %}Request access{% else %}Sign in{% endif %}</button>
+    {% if not accept %}<p class="muted">New here? Ask your administrator to create and approve your account.</p>{% endif %}
+  </form>
+</section>
+{% include 'core/falcon.html' %}
+</div>
+{% endblock %}

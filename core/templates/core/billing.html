@@ -1,0 +1,22 @@
+<p class="muted">Service invoices only. Payments are counted only after verification; client-funded advertising budgets are excluded.</p>
+<div class="grid metrics">
+  <div class="card">Invoiced <strong>₹{{ invoiced|floatformat:"2g" }}</strong></div>
+  <div class="card">Verified payments <strong>₹{{ paid|floatformat:"2g" }}</strong></div>
+  <div class="card">Outstanding <strong>₹{{ outstanding|floatformat:"2g" }}</strong></div>
+  <div class="card">Overdue <strong>₹{{ overdue_total|floatformat:"2g" }}</strong></div>
+</div>
+<h2>Overdue client accounts ({{ overdue_clients|length }})</h2>
+<div class="table" tabindex="0" role="region" aria-label="Overdue client accounts"><table>
+<thead><tr><th>Client</th><th>Contact</th><th>Overdue invoices</th><th>Overdue balance</th></tr></thead>
+<tbody>{% for row in overdue_clients %}<tr><td><a href="/workspace/billing/?status=overdue&amp;q={{ row.company.name|urlencode }}">{{ row.company.name }}</a></td><td>{{ row.company.contact }}</td><td>{{ row.count }}</td><td>₹{{ row.amount|floatformat:"2g" }}</td></tr>{% empty %}<tr><td colspan="4">No overdue accounts.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="section-title"><h2 id="billing">Invoices</h2><a href="/workspace/finance/invoices/">Manage invoices ↗</a><a href="/workspace/finance/payments/">Verify payments ↗</a></div>
+<form class="billing-filter" method="get" role="search">
+  <label>Search client or invoice <input type="search" name="q" value="{{ billing_q }}" maxlength="120"></label>
+  <label>Status <select name="status"><option value="all">All invoices</option><option value="overdue" {% if billing_status == 'overdue' %}selected{% endif %}>Overdue</option><option value="open" {% if billing_status == 'open' %}selected{% endif %}>Outstanding</option><option value="paid" {% if billing_status == 'paid' %}selected{% endif %}>Paid</option></select></label>
+  <button>Filter</button><a href="/workspace/billing/">Reset</a>
+</form>
+<div class="table" tabindex="0" role="region" aria-label="Service invoices"><table>
+<thead><tr><th>Company</th><th>Invoice</th><th>Amount</th><th>Verified paid</th><th>Balance</th><th>Due</th><th>Status</th></tr></thead>
+<tbody>{% for row in billing_rows %}<tr><td>{{ row.company }}</td><td><a href="/workspace/finance/invoice/{{ row.invoice.pk }}/">#{{ row.invoice.pk }} · {{ row.invoice.label }}</a>{% if row.invoice.required_before_work %}<br><small>Advance</small>{% endif %}</td><td>₹{{ row.invoice.amount }}</td><td>₹{{ row.invoice.verified_total }}</td><td>₹{{ row.balance }}</td><td>{{ row.invoice.due }}</td><td>{% if row.late %}Overdue{% elif row.balance <= 0 %}Paid{% elif row.invoice.verified_total %}Part paid{% else %}Unpaid{% endif %}</td></tr>{% empty %}<tr><td colspan="7">No matching invoices.</td></tr>{% endfor %}</tbody></table></div>
+{% if billing_rows.has_other_pages %}<div class="actions">{% if billing_rows.has_previous %}<a href="{% querystring page=billing_rows.previous_page_number %}">Previous</a>{% endif %} Page {{ billing_rows.number }} of {{ billing_rows.paginator.num_pages }} {% if billing_rows.has_next %}<a href="{% querystring page=billing_rows.next_page_number %}">Next</a>{% endif %}</div>{% endif %}

@@ -1,0 +1,127 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="eyebrow">{% if user.is_superuser %}Administration{% elif company %}Client portal{% elif user.profile.sales %}Sales workspace{% else %}Production{% endif %} &nbsp; / &nbsp; {{ today|date:"D, j M Y" }}</div>
+<div class="section-title">
+  <h1>{% if user.is_superuser %}{% if section == "overview" %}Agency overview{% else %}{{ section_title }}{% endif %}{% elif company %}{{ company }}{% elif user.profile.sales %}Sales overview{% else %}Assigned work{% endif %}</h1>
+  <div class="muted">{{ user.username }}</div>
+</div>
+{% if not user.is_superuser and not company and section == 'overview' %}
+{% if earnings %}<section class="card"><h3>My pay and commissions</h3>
+{% for e in earnings %}<div class="split">{{e.date|date:"M Y"}} · {{e.get_kind_display}} <b>₹{{e.amount}} · {% if e.paid %}Paid {{e.paid}}{% else %}Pending payment{% endif %}</b></div>{% endfor %}
+</section>{% endif %}
+{% endif %}
+{% if workspace_tabs %}
+<nav class="workspace-tabs" aria-label="Administration sections">
+  {% for key, label in workspace_tabs %}<a href="{% if key == 'overview' %}/workspace/{% else %}/workspace/{{ key }}/{% endif %}" {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  <a href="/workspace/finance/">Finance</a>
+</nav>
+{% endif %}
+{% if user.is_superuser and section == 'overview' %}
+  <div class="metrics grid">
+    <a class="card" href="/clients/?status=active">Active clients <strong>{{ active_count }}</strong><small>In service today ↗</small></a>
+    <a class="card" href="/workspace/enquiries/?status=New">New enquiries <strong>{{ new }}</strong><small>Review requests ↗</small></a>
+    <a class="card" href="/accounts/#requests">Access requests <strong>{{ approvals }}</strong><small>Review accounts ↗</small></a>
+    <a class="card" href="/workspace/sales/?filter=followup#prospects">Follow-ups due <strong>{{ followups }}</strong><small>View pipeline ↗</small></a>
+  </div>
+  <div class="actions shortcuts">
+    <a class="button" href="/clients/new/">+ Add client</a>
+    <a class="button secondary" href="/accounts/new/">Create account</a>
+    <a href="/admin/manage/operations/package/">Manage packages</a>
+    <a href="/accounts/">Manage access</a>
+    <a href="/workspace/finance/">Finance</a>
+    <a href="/admin/manage/">Billing &amp; operations ↗</a>
+  </div>
+  <div class="grid">
+    <section class="card"><h3>Package choices</h3>
+      <p class="muted">All website enquiries</p>
+      {% for row in selections %}<div class="split"><span>{{ row.selected_package__name }}</span><b>{{ row.count }}</b></div>
+      {% empty %}<p>No packages requested yet.</p>{% endfor %}
+    </section>
+    <section class="card"><h3>Current packages</h3>
+      <p class="muted">Clients in service by plan</p>
+      {% for row in package_totals %}<div class="split"><span>{{ row.plan }}</span><b>{{ row.count }}</b></div>
+      {% empty %}<p>No active service periods.</p>{% endfor %}
+    </section>
+    <section class="card"><h3>Operations</h3>
+      <a class="split" href="/workspace/delivery/?filter=approval#delivery">Awaiting review <b>{{ pending }}</b></a>
+      <a class="split" href="/workspace/delivery/?filter=overdue#delivery">Overdue work <b>{{ overdue }}</b></a>
+      <a class="split" href="/workspace/billing/?status=overdue">Overdue invoices <b>{{ overdue_invoices }}</b></a>
+      <a class="split" href="/workspace/billing/?status=overdue">Clients with overdue invoices <b>{{ overdue_clients|length }}</b></a>
+      <a class="split" href="/workspace/periods/">Service periods ↗</a>
+      <a class="split" href="/workspace/campaigns/">Advertising campaigns ↗</a>
+    </section>
+  </div>
+{% endif %}
+{% if crm and section == 'sales' or crm and not user.is_superuser and section == 'overview' %}
+  {% include 'core/crm.html' %}
+{% endif %}
+{% if crm and section == 'enquiries' or crm and not user.is_superuser and section == 'overview' %}
+  <h2 id="enquiries">Website enquiries</h2>
+  <form method="get" class="actions" role="search">
+    <label>Search enquiries <input type="search" name="q" value="{{ enquiry_search }}" maxlength="120"></label>
+    <label>Stage <select name="status"><option value="">All stages</option>{% for stage in enquiry_stages %}<option {% if stage == enquiry_stage %}selected{% endif %}>{{ stage }}</option>{% endfor %}</select></label>
+    <button>Filter</button><a href="/workspace/enquiries/">Reset</a>
+  </form>
+  {% for e in enquiry_rows %}<article class="card enquiry">
+    <div><a href="/edit/enquiry/{{e.pk}}/">{{e.name}}{% if e.business %} · {{e.business}}{% endif %}</a>
+      <p>{{e.email}}{% if e.phone %} · {{ e.phone }}{% endif %} · {{e.created|date:"j M Y"}}{% if e.company_id %} · Existing client{% endif %}</p>
+      {% if e.service %}<b>{{ e.get_service_display }}</b>{% endif %}<p>{{e.brief}}</p>
+      {% if e.next_action %}<p>Next action: {{ e.next_action }}</p>{% endif %}<small>{{e.status}}{% if e.assigned_to %} · Assigned to {{e.assigned_to}}{% endif %}{% if e.followup %} · Follow up {{e.followup}}{% endif %}</small>
+    </div>
+    <div><strong>{{e.selected_package|default:'Help me choose'}}</strong>
+      <p><a href="/edit/enquiry/{{e.pk}}/">{% if user.is_superuser %}Assign or edit{% else %}Update{% endif %}</a></p>
+      {% if user.is_superuser and e.selected_package %}
+        {% if e.proposal %}<a href="{% url 'client-agreement' e.proposal.company_id e.proposal.pk %}">Open proposal ↗</a>
+        {% else %}<form method="post" action="/enquiry/{{e.pk}}/proposal/">{% csrf_token %}<button>Prepare proposal</button></form>{% endif %}
+      {% endif %}
+    </div>
+  </article>{% empty %}<p class="muted">No enquiries {% if not user.is_superuser %}assigned to you {% endif %}yet.</p>{% endfor %}
+  {% if enquiry_rows.has_other_pages %}<div class="actions">{% if enquiry_rows.has_previous %}<a href="{% querystring page=enquiry_rows.previous_page_number %}">Previous</a>{% endif %} Page {{ enquiry_rows.number }} of {{ enquiry_rows.paginator.num_pages }} {% if enquiry_rows.has_next %}<a href="{% querystring page=enquiry_rows.next_page_number %}">Next</a>{% endif %}</div>{% endif %}
+{% endif %}
+{% if company and section == 'overview' or user.is_superuser and section == 'periods' %}
+  <div class="section-title" id="packages"><h2>Service periods</h2>
+    {% if company %}<a class="button" href="/plans/">Explore packages ↗</a>{% else %}<a href="/clients/">Manage clients ↗</a>{% endif %}
+  </div>
+  {% for card in cards %}{% with c=card.cycle %}
+    <section class="card period">
+      <div class="section-title"><h3>{% if user.is_superuser %}{{ c.company }} · {% endif %}{{ c.plan }}</h3><span class="tag">{{ card.period }}</span></div>
+      <p>{{c.start}} – {{c.end}} · {{c.platforms}} platforms · ₹{{c.fee|floatformat:"-2g"}} / cycle</p>
+      <div class="grid">
+        <div><strong>{{card.reels_left}} of {{c.reels}}</strong> reels remaining
+          {% if c.reels %}<progress max="{{c.reels}}" value="{{card.reels_used}}" aria-label="Reels used"></progress>{% endif %}
+          <small>{{card.reels}} published · {{card.edits.Reel}} edited</small>
+        </div>
+        <div><strong>{{card.graphics_left}} of {{c.graphics}}</strong> graphics remaining
+          {% if c.graphics %}<progress max="{{c.graphics}}" value="{{card.graphics_used}}" aria-label="Graphics used"></progress>{% endif %}
+          <small>{{card.graphics}} published · {{card.edits.Graphic}} edited</small>
+        </div>
+        <div><strong>{{ card.pending }}</strong> awaiting approval
+          <p><a href="/workspace/delivery/?cycle={{c.pk}}&amp;filter=approval#delivery">View drafts ↓</a></p></div>
+      </div>
+      <details><summary>Plan details and contact</summary>
+        <p>Quota uses {{c.get_quota_basis_display|lower}}. Each deliverable counts once across platforms.</p>
+        {{ c.inclusions|linebreaks }}
+        {% for line in c.subscription.proposal.contract_snapshot.services %}<p>{{line.quantity}} × {{line.name}} · {{line.recurrence}}{% if line.optional %} · Optional{% endif %}</p>{% endfor %}
+        <p>{{c.company.manager}} · {{c.company.contact}}<br>{{c.company.update}}</p>
+        {% if user.is_superuser %}<a href="/clients/{{c.company_id}}/package/">Change package</a> · <a href="/edit/company/{{c.company_id}}/">Client details</a>
+          {% if not c.subscription %} · <a href="/edit/cycle/{{c.pk}}/">Edit legacy cycle</a>{% endif %}
+        {% endif %}
+      </details>
+    </section>
+  {% endwith %}{% empty %}<p>No service periods yet.</p>{% endfor %}
+  {% if company and enquiries %}<h2 id="requests">Your service and package requests</h2>
+    {% for e in enquiries %}<div class="card split"><b>{% if e.service %}{{ e.get_service_display }} · {% endif %}{{ e.selected_package|default:'Consultation' }}</b><span>{{e.created|date:"j M Y"}} · {{ e.status }}</span></div>{% endfor %}
+  {% endif %}
+{% endif %}
+{% if user.is_superuser and section == 'billing' %}{% include 'core/billing.html' %}{% endif %}
+{% if user.is_superuser and section == 'campaigns' %}{% include 'core/campaigns.html' %}{% endif %}
+{% if section == 'delivery' or not user.is_superuser and section == 'overview' and company or not user.is_superuser and section == 'overview' and user.profile.delivery %}
+  {% if not user.is_superuser and section == 'overview' %}{% include 'core/client_billing.html' %}{% include 'core/campaigns.html' %}{% endif %}
+  {% include 'core/delivery.html' %}
+{% endif %}
+{% if user.is_superuser and section == 'activity' %}
+  <section class="card history"><h2>Recent account and operations activity</h2>
+    {% for a in audits %}<p><small>{{a.created}} · {{a.actor|default:'System'}}</small><br>{{a.action}}</p>{% empty %}<p>No activity yet.</p>{% endfor %}
+  </section>
+{% endif %}
+{% endblock %}

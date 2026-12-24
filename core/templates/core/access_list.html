@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<a href="/workspace/">← Workspace</a>
+<h2>Accounts</h2>
+<div class="actions">
+  <a class="button" href="/accounts/new/">Create account</a>
+  <a href="/invite/">Create invitation</a>
+</div>
+<section id="requests">
+  <h3>Awaiting approval · {{ pending_accounts|length }}</h3>
+  {% for u in pending_accounts %}
+    <div class="card">
+      <strong><a href="/accounts/{{ u.pk }}/">{{ u.username }}</a></strong>
+      <p>{% if u.is_superuser %}Administrator · full access{% elif u.profile.company_id %}Client · {{ u.profile.company }}{% else %}{% if u.profile.sales %}Sales{% if u.profile.delivery %} and {% endif %}{% endif %}{% if u.profile.delivery %}Delivery{% endif %}{% endif %}</p>
+      <form class="actions" method="post" action="/accounts/{{ u.pk }}/" aria-label="Access for {{ u.username }}">
+        {% csrf_token %}
+        <button type="submit" name="action" value="approve">Approve</button>
+        <button type="submit" class="secondary" name="action" value="deny">Deny</button>
+        <a href="/accounts/{{ u.pk }}/">Review roles</a>
+      </form>
+    </div>
+  {% empty %}
+    <p class="muted">No access requests are waiting.</p>
+  {% endfor %}
+</section>
+<section>
+  <h3>Client and team access</h3>
+  <div class="table">
+    <table>
+      <thead><tr><th>Account</th><th>Role</th><th>Access</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for u in accounts %}
+          <tr>
+            <td><a href="/accounts/{{ u.pk }}/">{{ u.username }}</a></td>
+            <td>{% if u.is_superuser %}Administrator{% elif u.profile.company_id %}Client · {{ u.profile.company }}{% else %}{% if u.profile.sales %}Sales{% if u.profile.delivery %} and {% endif %}{% endif %}{% if u.profile.delivery %}Delivery{% endif %}{% endif %}</td>
+            <td>{% if u.profile.company.archived %}Client removed{% elif u.is_active %}Active{% else %}Disabled{% endif %}</td>
+            <td><a href="/accounts/{{ u.pk }}/" aria-label="Manage {{ u.username }}">Manage</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section>
+  <h3>Open invitations</h3>
+  {% for i in invites %}
+    <form class="actions" method="post" action="/invite/">
+      {% csrf_token %}
+      <span>{{ i.email }} · expires {{ i.expires }}</span>
+      <button class="secondary" type="submit" name="revoke" value="{{ i.pk }}">Revoke</button>
+    </form>
+  {% empty %}<p class="muted">No open invitations.</p>{% endfor %}
+</section>
+{% endblock %}

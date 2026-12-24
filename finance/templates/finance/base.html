@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'finance/desk.css' %}?v=2">{% endblock %}
+{% block content %}
+<div class="finance">
+  <a href="/workspace/">← Administration</a>
+  <div class="section-title">
+    <h1>Finance</h1>
+    <div class="actions"><a href="{% url 'finance-tab' 'reports' %}">Reports</a><a class="button" href="{% url 'finance-new' 'payment' %}">+ Client payment</a></div>
+  </div>
+  {% if user.username == "admin@example.test" %}<p class="muted">Demo administrator. Secure or disable the demo accounts before entering private financial data.</p>{% endif %}
+  <div class="desk">
+    <nav aria-label="Finance sections" class="money-nav">
+      {% for key,name in tabs %}<a href="{% url 'finance-tab' key %}" {% if tab == key %}aria-current="page"{% endif %}>{{name}}</a>{% endfor %}
+    </nav>
+    <div class="book">{% block book %}{% endblock %}</div>
+  </div>
+</div>
+{% endblock %}

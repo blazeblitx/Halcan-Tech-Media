@@ -1,0 +1,6 @@
+{% for title, items in service_groups.items %}
+  <div>
+    <strong>{{title}}</strong>
+    {% for item in items %}<a href="/services/#{{item.slug}}">{{item.name}}</a>{% endfor %}
+  </div>
+{% endfor %}

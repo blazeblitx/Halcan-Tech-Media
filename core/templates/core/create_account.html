@@ -1,0 +1,12 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<a href="/accounts/">← Accounts</a>
+<h2>Create account</h2>
+<form method="post" class="card">
+  {% csrf_token %}
+  <p>This account will need administrator approval before its first sign-in.</p>
+  {{ form.as_p }}
+  <div class="actions"><button type="submit">Create account</button> <a href="/accounts/">Cancel</a></div>
+</form>
+<p>Prefer to let them set their own password? <a href="/invite/">Create an invitation</a></p>
+{% endblock %}

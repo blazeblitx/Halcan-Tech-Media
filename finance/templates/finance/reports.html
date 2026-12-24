@@ -1,0 +1,17 @@
+{% if tab == 'gst' %}<p>Estimated balance across all dates <b>₹{{total.liability}}</b>. Output GST uses signed invoice rates. Enter only eligible input credits and actual remittances. A negative balance indicates a potential credit.</p>
+{% elif tab == 'reserve' %}<p>Target is 10% of invoiced revenue excluding GST. Allocations earmark cash without changing operating profit or total cash.</p>
+<div class="grid balances"><div class="card">Target to date<strong>₹{{total.target}}</strong></div><div class="card">Held<strong>₹{{total.held}}</strong></div><div class="card">Shortfall<strong>₹{{total.gap}}</strong></div><div class="card">Unreserved cash<strong>₹{{total.available}}</strong></div></div>
+{% else %}
+<div class="actions"><a class="button" href="{% url 'finance-export' %}?month={{end|date:'Y-m'}}">Download Excel workbook</a></div>
+<p>Management P&amp;L uses issued service invoices excluding GST and approved costs by record date. Cash flow uses verified receipts and actual payments, including founder financing and GST. Advertising budgets are excluded.</p>
+{% endif %}
+<h3>12 months through {{end|date:"M Y"}} · ₹</h3>
+<div class="table" tabindex="0"><table>
+<tr><th>Month</th>{% if tab == 'gst' %}<th>Output GST</th><th>Input credit</th><th>Remitted</th><th>Net change</th>
+{% elif tab == 'reserve' %}<th>Revenue</th><th>10% target</th><th>Set aside</th><th>Released</th>
+{% else %}<th>Revenue</th><th>Expenses</th><th>Payroll</th><th>Commissions</th><th>Subscriptions</th><th>Profit</th><th>Cash in</th><th>Cash out</th><th>Net flow</th>{% endif %}</tr>
+{% for m in months %}<tr><td>{{m.month|date:"M Y"}}</td>
+{% if tab == 'gst' %}<td>{{m.output}}</td><td>{{m.input}}</td><td>{{m.gst}}</td><td>{{m.liability}}</td>
+{% elif tab == 'reserve' %}<td>{{m.revenue}}</td><td>{{m.target}}</td><td>{{m.reserve}}</td><td>{{m.release}}</td>
+{% else %}<td>{{m.revenue}}</td><td>{{m.expense}}</td><td>{{m.payroll}}</td><td>{{m.commission}}</td><td>{{m.subscription}}</td><td><b>{{m.profit}}</b></td><td>{{m.inflow}}</td><td>{{m.outflow}}</td><td>{{m.movement}}</td>{% endif %}</tr>{% endfor %}
+</table></div>

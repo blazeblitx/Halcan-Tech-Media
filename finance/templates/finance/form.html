@@ -1,0 +1,44 @@
+{% extends "finance/base.html" %}
+{% block book %}
+<h2>{{heading}}</h2>
+{% if no_invoices %}
+  <div class="card setup">
+    <h3>No open invoices for a new receipt</h3>
+    {% if form.pending %}<p>Review pending receipts before adding another payment. They reserve the unpaid amount until verified or rejected.</p>
+    {% else %}<p>Payments need an unpaid invoice. Fully paid invoices stay in the client history.</p>{% endif %}
+    <div class="actions"><a href="{% url 'finance-tab' 'payments' %}">Review payments</a><a href="{% url 'finance-tab' 'invoices' %}">View invoices</a></div>
+  </div>
+  {% include "finance/setup.html" %}
+{% elif no_sales or no_clients %}
+  <div class="card setup">
+    <h3>Before recording a commission</h3>
+    {% if no_sales %}<p>Add a salesperson to payroll or approve a sales account first.</p>
+    <div class="actions"><a class="button" href="{% url 'finance-new' 'payee' %}?for=commission">+ Add salesperson</a><a href="/accounts/">Manage accounts</a></div>{% endif %}
+    {% if no_clients %}<p>No eligible conversions yet. Verify the required advance and activate the agreement. Each client earns one ₹1,250 commission.</p>
+      <a href="{% url 'finance-tab' 'payments' %}">Review payments</a>
+      {% for s in awaiting_activation %}<a class="split" href="{% url 'client-agreement' s.proposal.company_id s.proposal_id %}">Review activation · {{s}}</a>{% endfor %}
+    {% endif %}
+  </div>
+  {% if no_clients %}{% include "finance/setup.html" %}{% endif %}
+{% else %}
+{% if kind == 'payroll' or kind == 'commission' %}
+<div class="card setup">
+  <p>Approved staff appear automatically. For employees without a login, add a payroll record once and reuse it each month.</p>
+  <div class="actions"><a href="{% url 'finance-new' 'payee' %}?for={{kind}}">+ Add employee without login</a><a href="/accounts/new/">Create staff account</a><a href="/accounts/">Review approvals</a></div>
+</div>
+{% endif %}
+<form class="card" method="post" enctype="multipart/form-data">
+{% csrf_token %}
+{% if kind == 'commission' %}<p>₹1,250 per eligible conversion. The fee is applied automatically.</p>
+{% elif kind == 'payee' %}<p>For employees without a portal login only. Founders and approved staff are already listed. Avoid adding the same person twice.</p>
+{% elif kind == 'expense' %}<p>Submit for approval first. Record payment separately after the money leaves the account.</p>
+{% elif kind == 'subscription' %}<p>Enter one charge per renewal. Use the same service name to replace its previous reminder.</p>
+{% elif kind == 'payroll' %}<p>Record one salary per person per month. Commissions are separate. Saving creates an unpaid salary.</p>
+{% elif kind == 'payment' %}<p>Only verified receipts reduce outstanding balances. Pending receipts reserve the amount for review.</p>
+{% elif kind == 'opening' %}<p>Enter cash held before the first recorded transaction. The same opening balance is used for bank reconciliation.</p>
+{% elif kind == 'settle' %}<p>Confirm the actual payment date. This records a completed payment and does not send money.</p>{% endif %}
+{{form.as_div}}
+<div class="actions"><button type="submit">{% if kind == 'payee' %}Add employee{% else %}Save record{% endif %}</button><a href="{% url 'finance-tab' tab %}">Cancel</a></div>
+</form>
+{% endif %}
+{% endblock %}

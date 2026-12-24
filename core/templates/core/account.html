@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<a href="/accounts/">← Accounts</a>
+<h2>{{ account.username }}</h2>
+<section class="card">
+  <h3>{% if account.profile.company.archived %}Client removed{% elif account.profile.approval_pending %}Awaiting approval{% elif account.is_active %}Active account{% else %}Access disabled{% endif %}</h3>
+  {% if account.is_superuser %}<p>Administrator · full access</p>
+  {% elif account.profile.company_id %}<p>Client · {{ account.profile.company }}</p>
+  {% else %}<p>{% if account.profile.sales %}Sales{% if account.profile.delivery %} and {% endif %}{% endif %}{% if account.profile.delivery %}Delivery{% endif %}</p>{% endif %}
+  {% if account.profile.company.archived %}
+    <p>Restore this client before allowing sign-in.</p>
+  {% else %}
+    <form class="actions" method="post">
+      {% csrf_token %}
+      {% if account.profile.approval_pending %}
+        <button type="submit" name="action" value="approve">Approve</button>
+        <button type="submit" name="action" value="deny" class="secondary">Deny</button>
+      {% elif account.is_active %}
+        <button type="submit" name="action" value="suspend" class="secondary">Suspend access</button>
+      {% else %}
+        <button type="submit" name="action" value="restore">Enable access</button>
+      {% endif %}
+    </form>
+  {% endif %}
+</section>
+{% if not account.profile.company.archived %}
+  <form class="card" method="post">
+    {% csrf_token %}
+    <h3>Roles and client access</h3>
+    <p>Saving roles signs out all sessions for this account. Approval is a separate step.</p>
+    {{ form.as_p }}
+    <button type="submit" name="action" value="update">Save roles</button>
+  </form>
+{% else %}{{ form.non_field_errors }}{% endif %}
+{% endblock %}

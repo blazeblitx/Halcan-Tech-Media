@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/clients.css' %}">
+<a href="/workspace/">← Workspace</a>
+<div class="roster">
+  <div class="roster-head">
+    <div>
+      <h2>Clients</h2>
+      <p>{{ active_count }} in service today · {{ total }} on file</p>
+    </div>
+    <a class="button" href="{% url 'client-new' %}">Add client</a>
+  </div>
+  <form class="roster-filter" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name or email" aria-label="Search name or email" maxlength="120">
+    <select name="status" aria-label="Client status">
+      <option value="all">All clients</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>In service</option>
+      <option value="archived" {% if status == 'archived' %}selected{% endif %}>Archived</option>
+    </select>
+    <button>Filter</button>
+    {% if q or status != 'all' %}<a href="{% url 'clients' %}">Reset</a>{% endif %}
+  </form>
+  {% for company in companies %}
+    <article class="card roster-entry">
+      <div>
+        <h3>{{ company.name }}</h3>
+        <span class="muted">{{ company.contact }}</span>
+        {% if company.manager %}<small>Managed by {{ company.manager }}</small>{% endif %}
+      </div>
+      {% if company.archived %}
+        <div>Archived</div>
+        <a href="{% url 'client-restore' company.pk %}">Restore client</a>
+      {% else %}
+        <div>
+          {% for cycle in company.live %}
+            <strong>{{ cycle.plan }}</strong>
+            <small>In service through {{ cycle.end|date:"j M Y" }}</small>
+          {% empty %}<span class="muted">No active service</span>{% endfor %}
+          {% for proposal in company.upcoming %}
+            <div class="roster-plan">
+              {% if proposal.subscription.active %}
+                {{ proposal.contract_snapshot.package }} starts {{ proposal.subscription.start|date:"j M Y" }}
+              {% else %}
+                <a href="{% url 'client-agreement' company.pk proposal.pk %}">
+                  {% if proposal.subscription %}Activate{% elif proposal.accepted_at %}Schedule{% else %}Review{% endif %}
+                  {{ proposal.contract_snapshot.package|default:proposal.version.package.name }} · #{{ proposal.pk }}
+                </a>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        <div class="roster-actions">
+          <a href="{% url 'client-package' company.pk %}">{% if company.live %}Change{% else %}Choose{% endif %} package</a>
+          <details>
+            <summary>Manage</summary>
+            <a href="/edit/company/{{ company.pk }}/">Edit details</a>
+            <a href="/accounts/new/?company={{ company.pk }}">Create login</a>
+            <a href="{% url 'client-archive' company.pk %}">Archive client</a>
+          </details>
+        </div>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p class="card">No clients found{% if q or status != 'all' %}. <a href="{% url 'clients' %}">Show all clients</a>{% else %} yet.{% endif %}</p>
+  {% endfor %}
+  {% if companies.has_other_pages %}
+    <div class="actions">
+      {% if companies.has_previous %}<a href="{% querystring page=companies.previous_page_number %}">Previous</a>{% endif %}
+      Page {{ companies.number }} of {{ companies.paginator.num_pages }}
+      {% if companies.has_next %}<a href="{% querystring page=companies.next_page_number %}">Next</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
