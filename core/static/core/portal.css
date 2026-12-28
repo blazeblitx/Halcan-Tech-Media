@@ -1,8 +1,8 @@
 .portal{color:var(--ink);background:var(--paper);font-size:15px}
 .portal .frame,.portal main{width:min(90%,1280px)}
-.portal .topbar{--bar:80px}
-.portal .brand{width:93px}
-.portal .primary{gap:clamp(12px,2vw,32px);font-size:14px}
+.portal:not(.login) .topbar{--bar:80px}
+.portal:not(.login) .brand{width:93px}
+.portal:not(.login) .primary{gap:clamp(12px,2vw,32px);font-size:14px}
 .portal main{margin:auto;min-height:calc(100svh - 200px);padding:50px 0 84px;overflow-wrap:anywhere}
 .portal main a{color:#174edd;font-weight:500}
 .portal main a:hover{text-decoration:underline}
@@ -86,7 +86,7 @@ form textarea{max-height:150px}
 .signin-panel button{width:100%}
 .signin-panel .muted{margin-top:16px}
 @media(max-width:760px){
- .portal .topbar{--bar:72px}
+ .portal:not(.login) .topbar{--bar:72px}
  .portal main{padding:32px 0 58px}
  .grid.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .metrics .card{padding:15px;font-size:14px}
@@ -116,3 +116,14 @@ form textarea{max-height:150px}
  .portal .table{overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
  .portal .roster-filter select{min-width:0;max-width:100%}
 }
+
+.portal main :focus-visible{outline:3px solid #1749c9;outline-offset:3px;box-shadow:0 0 0 3px var(--panel)}
+.portal main :is(button,.button){min-height:44px;max-width:100%}
+.portal :is(table,.metrics,.period,.balances){font-variant-numeric:tabular-nums slashed-zero}
+.portal main :is(input,textarea,select){min-width:0;max-width:100%;font-size:1rem}
+.portal :is(.errorlist,.messages,.card,.form-sheet){overflow-wrap:anywhere}
+.portal main :is(input,textarea,select):user-invalid{border-color:#a52535}
+.portal :is(.table,.workspace-tabs){scroll-padding:6px}
+.portal main summary{min-height:44px;padding-block:10px}
+.portal main .actions{flex-wrap:wrap}
+.portal main :is(button,.button):active{box-shadow:inset 0 0 0 2px #173aa34d}

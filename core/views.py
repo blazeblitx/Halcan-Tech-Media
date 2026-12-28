@@ -44,6 +44,12 @@ def public(r, page='home'):
     if r.method == 'GET':
         field.initial = r.GET.get('package')
         form.fields['service'].initial = r.GET.get('service')
+        if page == 'discuss' and r.GET.get('service') == 'website-design':
+            tier = offerings.WEBSITE_TIERS.get(r.GET.get('tier'))
+            if tier:
+                form.fields['brief'].initial = f'I’d like a quote for the {tier.name} website tier ({tier.project}).'
+        elif page == 'discuss' and r.GET.get('interest') == 'business-analysis':
+            form.fields['brief'].initial = 'I’d like to discuss business analyst services for my business.'
     profile = getattr(r.user, 'profile', None)
     company = profile.company if profile and profile.company_id and not r.user.is_superuser else None
     if company:
@@ -60,7 +66,10 @@ def public(r, page='home'):
             form.save()
             messages.success(r, 'Enquiry received. Our team will follow up by email.')
             return redirect('/workspace/#requests' if company else '/discuss/')
-    return render(r, 'core/public.html', {'page': page, 'plans': plans, 'form': form, 'company': company})
+    return render(r, 'core/public.html', {
+        'page': page, 'plans': plans, 'form': form, 'company': company,
+        'website_tiers': offerings.WEBSITE_TIERS,
+    })
 
 
 @sensitive_post_parameters('password')

@@ -1,0 +1,26 @@
+{% load static %}
+<section class="website-tiers" aria-label="Website examples and starting prices">
+  {% if page == 'services' %}
+    <p>Each demo shows a design style. The starting price covers the scope listed beside it. GST applies where required.</p>
+  {% endif %}
+  {% for slug, tier in website_tiers.items %}
+    <article class="website-tier" aria-labelledby="web-{{ slug }}">
+      <img src="{% static 'core/websites/' %}{{ slug }}.webp" alt="" width="1120" height="700" loading="lazy" decoding="async">
+      <div class="website-info">
+        <span class="website-level">{{ tier.name }}</span>
+        <{{ heading_tag|default:"h3" }} id="web-{{ slug }}">
+          <a href="{{ tier.url }}" target="_blank" rel="noopener noreferrer" aria-label="Visit {{ tier.project }} (opens in a new tab)">
+            {{ tier.project }} <svg aria-hidden="true"><use href="#out"/></svg>
+          </a>
+        </{{ heading_tag|default:"h3" }}>
+        <p>{{ tier.scope }}</p>
+      </div>
+      <div class="website-price">
+        <span>From <strong>₹{{ tier.fee|floatformat:"0g" }}</strong></span>
+        <span>₹{{ tier.with_gst|floatformat:"0g" }} incl. 18% GST</span>
+        <a href="/discuss/?service=website-design&amp;tier={{ slug }}" aria-label="Get a quote for {{ tier.name }}">Get a quote <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </article>
+  {% endfor %}
+  <p>We’ll confirm the final price after reviewing your brief. Hosting, domain fees and monthly maintenance are separate.</p>
+</section>

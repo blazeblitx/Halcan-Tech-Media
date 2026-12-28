@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="frame price-page">
+  <header class="price-heading">
+    <h1 data-stroke-heading>BA <em>pricing.</em></h1>
+    <p>Work with a business analyst to review sales, improve margins and measure marketing returns. Prices exclude 18% GST.</p>
+  </header>
+  <div class="ba-options">
+    <section aria-labelledby="consulting">
+      <h2 id="consulting">Standalone consulting</h2>
+      <p>Choose a one-time audit or ongoing support without a social media plan.</p>
+      <dl class="ba-audits">
+        <dt>Starter <small>2–3 weeks</small></dt>
+        <dd><strong>₹15,000–₹30,000</strong> one-time
+          <p>Review sales, product performance and pricing gaps. Get a 90-day action plan.</p></dd>
+        <dt>Growth <small>3 months minimum</small></dt>
+        <dd><strong>₹45,000–₹80,000</strong> / month
+          <p>Add a Power BI or Excel dashboard, inventory planning and weekly reviews.</p></dd>
+        <dt>Full Partnership <small>6–12 months</small></dt>
+        <dd><strong>₹60,000–₹1,00,000</strong> / month + 2–4% profit share
+          <p>Forecast demand, review supplier costs and track monthly profit. We agree on a net profit baseline and reporting method in writing.</p></dd>
+      </dl>
+    </section>
+    <section aria-labelledby="ba-marketing">
+      <h2 id="ba-marketing">Marketing + analyst</h2>
+      <p>Monthly totals include content, social media management and a dedicated business analyst.</p>
+      <dl class="ba-totals">
+        {% for name, total in ba_plans.items %}
+          <dt>{{ name }}</dt><dd><strong>₹{{ total|floatformat:"0g" }}</strong> / month</dd>
+        {% endfor %}
+      </dl>
+      <p>Meta Ads setup and management are included. You pay the platform separately for ad spend.</p>
+      <a class="pill" href="{% url 'contact' %}?interest=business-analysis">Discuss BA services <svg aria-hidden="true"><use href="#out"/></svg></a>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -3,18 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{% if page == 'privacy' %}Privacy policy · {% elif page == 'cookies' %}Cookie policy · {% elif page == 'plans' %}Packages · {% elif page == 'services' %}Services · {% elif page == 'discuss' %}Contact · {% elif not page %}Portal · {% endif %}Halcan Tech Media</title>
+  {% if page == 'home' %}
+    {% include "core/social.html" with title="Halcan Tech Media" description="Explore social media management, short-form video, paid advertising, website design and SEO by Halcan Tech Media." %}
+  {% elif page == 'services' %}
+    {% include "core/social.html" with title="Services · Halcan Tech Media" description="Explore creative production, digital marketing and website services for your business." %}
+  {% elif page == 'plans' %}
+    {% include "core/social.html" with title="Packages · Halcan Tech Media" description="Compare monthly packages, included deliverables and pricing for social media management." %}
+  {% elif page == 'website-pricing' %}
+    {% include "core/social.html" with title="Website Pricing · Halcan Tech Media" description="Explore five live website examples, compare one-time development fees and request a quote." %}
+  {% elif page == 'ba-pricing' %}
+    {% include "core/social.html" with title="Business Analyst Pricing · Halcan Tech Media" description="Compare standalone business consulting with monthly marketing packages that include a business analyst." %}
+  {% elif page == 'discuss' %}
+    {% include "core/social.html" with title="Contact · Halcan Tech Media" description="Tell Halcan Tech Media about your business and discuss your next campaign." %}
+  {% elif page == 'privacy' %}
+    {% include "core/social.html" with title="Privacy policy · Halcan Tech Media" description="Read how Halcan Tech Media handles enquiry and account information." %}
+  {% elif page == 'cookies' %}
+    {% include "core/social.html" with title="Cookie policy · Halcan Tech Media" description="Learn about essential cookies and optional site preferences at Halcan Tech Media." %}
+  {% else %}
+    <title>{{ section|default:request.resolver_match.url_name|default:"Portal"|title }} · Halcan Tech Media</title>
+    <meta name="robots" content="noindex,nofollow">
+  {% endif %}
   <meta name="theme-color" content="#050609">
-  <meta name="description" content="Social media management, short-form video, paid advertising, website design, development and SEO by Halcan Tech Media. Compare monthly packages and plan a campaign.">
   <link rel="icon" href="{% static 'core/halcan.png' %}">
-  <link rel="stylesheet" href="{% static 'core/site.css' %}">
-  {% if page %}<link rel="stylesheet" href="{% static 'core/public.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'core/site.css' %}?v=8">
+  {% if page %}<link rel="stylesheet" href="{% static 'core/public.css' %}?v=7">
   <link rel="stylesheet" href="{% static 'core/headings.min.css' %}">
-  <script defer src="{% static 'core/headings.min.js' %}?v=2"></script>{% else %}<link rel="stylesheet" href="{% static 'core/portal.css' %}">{% endif %}
+  <script defer src="{% static 'core/headings.min.js' %}?v=2"></script>{% else %}<link rel="stylesheet" href="{% static 'core/portal.css' %}?v=2">{% endif %}
   {% block extra_css %}{% endblock %}
-  <script defer src="{% static 'core/site.js' %}"></script>
-  {% if page %}<script defer src="{% static 'core/aero-shards.js' %}?v=2"></script>{% endif %}
-  {% if page and aero_webgpu_enabled %}<link rel="stylesheet" href="{% static 'core/aero-webgpu.min.css' %}"><script defer src="{% static 'core/aero-webgpu.min.js' %}?v=3"></script>{% endif %}
+  <script defer src="{% static 'core/site.js' %}?v=3"></script>
+  {% if page %}<script defer src="{% static 'core/aero-shards.js' %}?v=3"></script>{% endif %}
+  {% if page and aero_webgpu_enabled %}<link rel="stylesheet" href="{% static 'core/aero-webgpu.min.css' %}"><script id="aero-engine" defer src="{% static 'core/aero-webgpu.min.js' %}?v=3"></script>{% endif %}
   {% if page == 'plans' %}<link rel="stylesheet" href="{% static 'core/plans.min.css' %}"><script defer src="{% static 'core/plans.min.js' %}"></script>{% endif %}
   {% if page == 'services' %}<script defer src="{% static 'core/services.min.js' %}"></script>{% endif %}
   {% if page == 'home' or page == 'services' or page == 'plans' or page == 'discuss' or not page and not user.is_authenticated %}
@@ -38,7 +56,7 @@
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
   </svg>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="topbar">
+  <header class="topbar{% if page or not user.is_authenticated %} public-bar{% endif %}">
     <div class="frame">
       <a class="brand" href="/" aria-label="Halcan Tech Media home"><img width="1536" height="1536" src="{% static 'core/halcan.png' %}" alt="Halcan Tech Media"></a>
       <nav class="primary" id="primary" aria-label="Main">
@@ -49,9 +67,9 @@
             <button class="browse" aria-expanded="false" aria-controls="directory" aria-label="Browse services" hidden><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
             <div id="directory" class="directory" hidden>{% include 'core/directory.html' %}</div>
           </div>
-          <a href="/#how-we-work">How we work</a>
-          <a href="/plans/" {% if page == 'plans' %}aria-current="page"{% endif %}>Packages</a>
-          <a href="/discuss/" {% if page == 'discuss' %}aria-current="page"{% endif %}>Contact</a>
+          <a href="{% url 'plans' %}" {% if page == 'plans' %}aria-current="page"{% endif %}>Pricing</a>
+          <a href="{% url 'website-pricing' %}" {% if page == 'website-pricing' %}aria-current="page"{% endif %}>Website Pricing</a>
+          <a href="{% url 'ba-pricing' %}" {% if page == 'ba-pricing' %}aria-current="page"{% endif %}>BA Pricing</a>
         {% else %}
           <a href="/workspace/" {% if section == "overview" %}aria-current="page"{% endif %}>Overview</a>
           {% if user.is_superuser %}<a href="/clients/">Clients</a><a href="/accounts/">Accounts</a>{% endif %}
@@ -61,6 +79,9 @@
         {% endif %}
       </nav>
       <div class="bar-actions">
+        {% if page or not user.is_authenticated %}
+          <a class="contact-nav" href="{% url 'contact' %}" {% if page == 'discuss' %}aria-current="page"{% endif %}>Contact</a>
+        {% endif %}
         {% if user.is_authenticated and not page %}
           <form action="/signout/" method="post">{% csrf_token %}<button class="portal-link">Sign out <svg><use href="#out"/></svg></button></form>
         {% elif request.path == '/signin/' %}
@@ -76,20 +97,34 @@
   </header>
   <main id="main">
     {% if page %}<div id="aero-background" aria-hidden="true" data-intensity="{% if page == 'home' %}full{% else %}ambient{% endif %}"><canvas class="aero-preview"></canvas><div class="aero-webgpu" hidden></div></div>{% endif %}
-    {% for message in messages %}<p class="messages {{message.tags}}" role="status">{{message}}</p>{% endfor %}
+    {% for message in messages %}<p class="messages {{message.tags}}" role="{% if message.level >= 40 %}alert{% else %}status{% endif %}">{{message}}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
   <footer class="site-foot">
     {% if page or not user.is_authenticated %}
       <nav class="frame directory" aria-label="Services">{% include 'core/directory.html' %}</nav>
     {% endif %}
-    <div class="frame">
-    <a class="brand" href="/" aria-label="Halcan Tech Media home"><img src="{% static 'core/halcan.png' %}" alt="Halcan Tech Media" loading="lazy" width="1536" height="1536"></a>
-    <span>© {% now 'Y' %} Halcan Tech Media</span>
-    <a href="/plans/">Packages</a><a href="/discuss/">Contact</a>
-    <a href="/privacy/">Privacy policy</a><a href="/cookies/">Cookie policy</a>
-    <button type="button" data-settings hidden>Cookie settings</button>{% if page %}<button type="button" data-aero-toggle hidden>Pause background motion</button>{% endif %}<a href="#main">Back to top ↑</a>
-  </div></footer>
+    <div class="frame footer-branding">
+      <a class="brand" href="/" aria-label="Halcan Tech Media home"><img src="{% static 'core/halcan.png' %}" alt="Halcan Tech Media" loading="lazy" width="1536" height="1536"></a>
+      <span>© {% now 'Y' %} Halcan Tech Media</span>
+      <a class="designer-credit" href="https://github.com/blazeblitx" target="_blank" rel="noopener noreferrer" aria-label="Designed by CharanTeja on GitHub (opens in a new tab)">
+        <svg aria-hidden="true" class="github-mark" viewBox="0 0 16 16">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        Designed by <strong>CharanTeja</strong> <svg aria-hidden="true"><use href="#out"/></svg>
+      </a>
+    </div>
+    <nav class="frame footer-links" aria-label="Footer">
+      <a href="{% url 'plans' %}">Packages</a>
+      <a href="{% url 'contact' %}">Contact</a>
+      {% if page or not user.is_authenticated %}<a href="/#how-we-work">How we work</a>{% endif %}
+      <a href="/privacy/">Privacy policy</a>
+      <a href="/cookies/">Cookie policy</a>
+      <button type="button" data-settings hidden>Cookie settings</button>
+      {% if page %}<button type="button" data-aero-toggle hidden>Pause background motion</button>{% endif %}
+      <a href="#top">Back to top ↑</a>
+    </nav>
+  </footer>
   <dialog id="cookie-settings" aria-labelledby="preferences-title">
     <form method="dialog">
       <h2 id="preferences-title">Cookie settings</h2>

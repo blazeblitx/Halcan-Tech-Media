@@ -4,6 +4,8 @@ The local Django address is http://127.0.0.1:8020/. Operational records are fict
 
 ## Implemented
 
+- The public header shows Home, Services, Pricing, Website Pricing and BA Pricing. Contact and portal access sit alongside the navigation. The public footer lists all 15 services in four groups, the Halcan logo and copyright, and a designer credit linked to CharanTeja's GitHub profile. Package, contact, policy, cookie and motion controls are visible directly in the footer. The authenticated workspace keeps its role-specific menu.
+- The website pricing page at `/website-pricing/` uses the same five examples and fees as Website design. The Business Analyst page at `/ba-pricing/` shows standalone fees and monthly marketing bundles from the Integrated Service & Pricing Guide. Its enquiry link fills an editable brief. These prices do not change the subscription catalogue, invoices, activation or quotas.
 - The home, services, packages, contact and sign-in pages use a local Three.js falcon reconstructed from the two shapes of the logo in the Halcan pricing PDF. The original transparent Library PNG could not be transferred. Visitors can drag, rotate by keyboard, reset, pause or switch between three finishes. Reduced motion starts paused. A vector version is available if WebGL is unavailable.
 - The public directory has 15 services in four groups. The services page adds React tabs to server-rendered content. Each service has a process, scope, example and evaluation criteria. The campaign cost comparison and sample architecture portfolio are interactive illustrations. They do not report real customer outcomes.
 - A service choice follows the visitor into the enquiry form and is visible in scoped enquiry and client views. It cannot create an entitlement, change the negotiated package or add a charge.
@@ -17,10 +19,15 @@ The local Django address is http://127.0.0.1:8020/. Operational records are fict
 
 - Administrative overview now links to distinct sales, enquiries, periods, delivery, billing, campaigns and activity pages. Billing includes verified service-payment totals and overdue client groups. CRM prospect fields include contact channels, source, budget, priority and next action. Staff and client scopes remain server-enforced.
 - Pricing uses the supplied React Bits PixelCard source with server-rendered official plans and a separate quote request; no pricing or terms were changed.
-- The supplied React Bits Aero Shards component is built. Public pages start with the local Canvas animation until WebGPU renders. The home page uses full opacity, other public pages 25% and blur. The in-app browser rendered the native component at 375px and 764px. Unsupported devices retain the Canvas animation.
+- Public pages wait for the first React Bits Aero Shards WebGPU frame over the base gradient. The Canvas fallback starts only when the bundle is absent, fails to load, reports a failure or the browser lacks WebGPU.
+- Website design at `/services/#website-design` shows five linked demos with local WebP previews, one-time starting fees and totals including 18% GST where applicable. The tier labels follow the five standard scopes on page 1 of Halcan_Website_Pricing.pdf (version 6) in order. The examples illustrate the design, while the listed scope determines the estimate. A quote link fills the editable enquiry brief without setting a monthly plan, bill or entitlement.
 - Mobile workspace sections wrap into touch-friendly navigation, with contained horizontal data-table scrolling. Native mobile apps are not implemented.
 
 ## Verification and limits
+
+On December 28, migrations were up to date, Django checks found no issues and all 64 tests passed. Chrome checks on the local HTTP server covered widths from 320 to 1440 px, the sign-in header, pricing layouts, reduced motion and keyboard use of the service directory, footer and cookie dialog. No changes were deployed. Git could not create the feature branch in the read-only repository metadata.
+
+The December 27 website changes passed 61 Django tests. Chrome checks used Django-rendered HTML with local assets because the workspace could not bind a development port. Checks covered keyboard focus, reduced motion, 320–1440 px widths, WebGPU startup and a simulated unsupported browser. All five external homepages opened. The changes remain local because Git could not create the feature branch.
 
 See [testing](TESTING.md) for checks and [the roadmap](../ROADMAP.md) for open work. A separate design preview contains fictional, temporary examples. The Django application is the persistent local implementation.
 
