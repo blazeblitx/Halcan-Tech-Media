@@ -23,8 +23,6 @@ HALCAN_AERO_WEBGPU = all((BASE_DIR / 'core/static/core' / name).is_file() for na
                          ('aero-webgpu.min.js', 'aero-webgpu.min.css'))
 
 # Production hosting configuration
-import dj_database_url
-
 RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 
 if RENDER_HOST:
@@ -32,6 +30,8 @@ if RENDER_HOST:
     CSRF_TRUSTED_ORIGINS = [f"https://{RENDER_HOST}"]
 
 if os.environ.get("DATABASE_URL"):
+    import dj_database_url
+
     DATABASES["default"] = dj_database_url.config(
         conn_max_age=60,
         ssl_require=True
@@ -39,9 +39,9 @@ if os.environ.get("DATABASE_URL"):
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MIDDLEWARE.insert(
-    1, "whitenoise.middleware.WhiteNoiseMiddleware"
-)
+# Local runserver serves static files through django.contrib.staticfiles.
+if RENDER_HOST or not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 WSGI_APPLICATION = "halcan.wsgi.application"
 

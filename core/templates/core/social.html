@@ -1,0 +1,17 @@
+{% load static %}
+{% with origin=request.scheme|add:"://"|add:request.get_host %}
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ origin }}{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Halcan Tech Media">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ origin }}{{ request.path }}">
+<meta property="og:image" content="{{ origin }}{% static 'core/halcan.png' %}">
+<meta property="og:image:alt" content="Halcan Tech Media logo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ title }}">
+<meta name="twitter:description" content="{{ description }}">
+<meta name="twitter:image" content="{{ origin }}{% static 'core/halcan.png' %}">
+{% endwith %}

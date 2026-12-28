@@ -1,18 +1,17 @@
-/* Halcan's local, dependency-free Aero Shards fallback.
-   The optional WebGPU renderer can replace this layer after its first frame. */
+/* Wait for the first WebGPU frame. Only initialise Canvas on unsupported devices or failure. */
 (() => {
   const host = document.getElementById('aero-background');
   if (!host) return;
   const canvas = host.querySelector('.aero-preview');
-  host.dataset.renderer = 'canvas';
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
+  const engine = document.getElementById('aero-engine');
+  host.dataset.renderer = 'pending';
+  let ctx;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const coarse = matchMedia('(pointer: coarse), (max-width: 760px)');
   const home = host.dataset.intensity === 'full';
   const buttons = [...document.querySelectorAll('[data-aero-toggle]')];
   let width = 1, height = 1, scale = 1, raf = 0, time = 0, last = 0;
-  let paused = false, gpuReady = false, shards = [], markers = [];
+  let paused = false, shards = [], markers = [];
   let seed = 7399;
   const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const tau = Math.PI * 2;
@@ -43,6 +42,7 @@
     }));
   }
   function resize() {
+    if (host.dataset.renderer !== 'canvas') return;
     width = Math.max(1, host.clientWidth);
     height = Math.max(1, host.clientHeight);
     scale = Math.min(devicePixelRatio || 1, coarse.matches ? 1.15 : 1.5, Math.sqrt(2200000/(width*height)));
@@ -50,7 +50,7 @@
     canvas.height = Math.round(height*scale);
     ctx.setTransform(scale,0,0,scale,0,0);
     createParticles();
-    if (!gpuReady) draw();
+    draw();
   }
   function draw() {
     ctx.clearRect(0,0,width,height);
@@ -104,7 +104,7 @@
     }
   }
   function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
-  function shouldRun(){return !paused&&!motion.matches&&!document.hidden&&!gpuReady;}
+  function shouldRun(){return host.dataset.renderer==='canvas'&&!paused&&!motion.matches&&!document.hidden;}
   function frame(now){
     raf=0;
     if(!shouldRun())return;
@@ -117,7 +117,7 @@
   }
   function sync(){
     stop();
-    if(!gpuReady)draw();
+    if(host.dataset.renderer==='pending')return;
     if(shouldRun())raf=requestAnimationFrame(frame);
     for(const button of buttons){
       button.hidden=false;
@@ -133,8 +133,23 @@
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('pagehide',stop);
   window.addEventListener('pageshow',sync);
-  host.addEventListener('halcan-aero-ready',()=>{gpuReady=true;host.dataset.renderer='react-bits-aero-shards';host.classList.add('aero-gpu-ready');stop();});
-  host.addEventListener('halcan-aero-failed',()=>{gpuReady=false;host.dataset.renderer='canvas';host.classList.remove('aero-gpu-ready');sync();});
-  if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);
-  resize();sync();
+  function fallback() {
+    if (ctx) return;
+    ctx = canvas.getContext('2d', {alpha: true});
+    if (!ctx) return;
+    host.classList.remove('aero-gpu-ready');
+    host.dataset.renderer = 'canvas';
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
+    else window.addEventListener('resize', resize);
+    resize();
+    sync();
+  }
+  host.addEventListener('halcan-aero-ready', () => {
+    host.dataset.renderer = 'react-bits-aero-shards';
+    host.classList.add('aero-gpu-ready');
+    sync();
+  });
+  host.addEventListener('halcan-aero-failed', fallback);
+  if (!engine || !navigator.gpu) fallback();
+  else engine.addEventListener('error', fallback, {once: true});
 })();

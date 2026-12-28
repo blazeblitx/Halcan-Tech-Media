@@ -18,6 +18,11 @@
           <div class="group-caption"><span>0{{forloop.parentloop.counter}} / 04</span>{{group}}</div>
           <h2>{{item.name}}</h2>
           <p>{{item.summary}}</p>
+          {% if item.slug == 'website-design' %}
+            {% include 'core/website_tiers.html' %}
+          {% elif item.slug == 'web-development' or item.slug == 'web-production' %}
+            <a class="text-link website-link" href="#website-design">Website examples and prices <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          {% endif %}
           <ul>{% for value in item.includes %}<li><svg><use href="#check"/></svg>{{value}}</li>{% endfor %}</ul>
           <div class="workflow">
             <h3>How it works</h3>
@@ -33,7 +38,7 @@
           </div>
           <div class="ctas">
             <a class="pill" href="/discuss/?service={{item.slug}}">Discuss this service <svg><use href="#out"/></svg></a>
-            <a class="text-link" href="/plans/">View packages <svg><use href="#arrow"/></svg></a>
+            <a class="text-link" href="/plans/">{% if item.slug == 'website-design' %}Monthly marketing packages{% else %}View packages{% endif %} <svg><use href="#arrow"/></svg></a>
           </div>
         </article>
       {% endfor %}

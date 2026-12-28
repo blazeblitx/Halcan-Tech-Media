@@ -1,5 +1,45 @@
 """Public service directory. Enquiry interests do not change contracted deliverables."""
 from dataclasses import dataclass
+from decimal import Decimal
+
+
+@dataclass(frozen=True)
+class WebsiteTier:
+    name: str
+    project: str
+    url: str
+    scope: str
+    fee: Decimal
+
+    @property
+    def with_gst(self):
+        return self.fee * Decimal('1.18')
+
+
+# Halcan_Website_Pricing.pdf, page 1. These are one-time estimates, never subscriptions.
+WEBSITE_TIERS = {
+    'basic': WebsiteTier('Basic', 'Desi Swad', 'https://desipro.vercel.app/',
+                         'Landing page with up to six sections and an enquiry form.', Decimal('6250')),
+    'intermediate': WebsiteTier('Intermediate', 'Halcan Studious', 'https://halcanstudios.vercel.app/',
+                                'Business website with up to five pages, a contact form and a map.', Decimal('12500')),
+    'pro': WebsiteTier('Pro', 'Multani Hospital', 'https://multanihospital.vercel.app/',
+                       'Corporate website with up to 12 pages, a blog and a gallery.', Decimal('22500')),
+    'advanced': WebsiteTier('Advanced', 'Zestora', 'https://zestora-rouge.vercel.app/',
+                            'Online store with up to 25 products, a cart and checkout.', Decimal('32500')),
+    'enterprise': WebsiteTier('Enterprise Custom', 'Halcan Tech Media', 'https://halcan-tech-media.onrender.com/',
+                              'Custom web app with a dashboard, two roles and one workflow.', Decimal('60000')),
+}
+
+
+# Integrated Service & Pricing Guide, model 3. Quoted monthly totals before GST.
+# Never recompute these from the independent social media subscription catalogue.
+BA_MONTHLY = {
+    'Starter': Decimal('26000'),
+    'Growth': Decimal('44000'),
+    'Professional': Decimal('53000'),
+    'Premium': Decimal('71000'),
+    'Enterprise': Decimal('89000'),
+}
 
 
 @dataclass(frozen=True)
@@ -143,7 +183,7 @@ GROUPS = {
         ),
         Service(
             'website-design', 'Website design',
-            'Plan the pages, layouts and visual details of a website around what visitors need to know before they enquire.',
+            'Explore our work and compare one-time build costs, from a landing page to a custom web app.',
             ('Site map', 'Responsive layouts', 'Design handoff'),
             ('Map the pages and choose one main action for each.',
              'Sketch content order on mobile before expanding to desktop.',

@@ -1,0 +1,10 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="frame price-page">
+  <header class="price-heading">
+    <h1 data-stroke-heading>Website <em>pricing.</em></h1>
+    <p>Explore five live sites. Each starting price covers the build described beside the example. GST applies where required.</p>
+  </header>
+  {% include 'core/website_tiers.html' with heading_tag="h2" %}
+</div>
+{% endblock %}

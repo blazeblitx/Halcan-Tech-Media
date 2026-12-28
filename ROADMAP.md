@@ -4,10 +4,12 @@ The local website, client workspace, sales CRM and administrator workflows are i
 
 ## Public site
 
+- Confirm the page 1 pricing scope for each design example before publishing, particularly the store estimate alongside Zestora. Recheck the demo links, previews and quote flow over HTTP after release. Verify that a cold load shows only the selected background renderer.
+
 - Check the privacy and cookie text against actual retention, contact and vendor arrangements before launch. Add a monitored privacy contact and a review process for requests. Confirm cookie persistence, opt-out and secure flags on the intended HTTPS host.
 - Review the illustrative examples before replacing them with approved case studies. Keep web scopes separate from signed package terms. Confirm the React build on a clean non-Mac machine. The current bundle was compiled on Apple silicon.
 - Check native Aero Shards WebGPU rendering, battery usage and reduced motion on physical iOS, Android and Mac browsers.
-- Restart the Django development server for the next live session. The workspace denied binding a new local socket after the original server stopped.
+- Before offering direct purchase of Business Analyst bundles, reconcile the guide's fees and payment schedule with the versioned catalogue and signed terms. The public pages currently support enquiries only.
 
 ## Access and operations
 
